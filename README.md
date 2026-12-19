@@ -6,8 +6,6 @@
 
 https://github.com/user-attachments/assets/2a50d5e9-3f32-43cd-aaca-6c68b1d433fc
 
-*Official gameplay trailer*
-
 It’s Christmas Eve in Kerala. Santa asked AI for maximum aura. It ate every brain cell on Earth except one.
 
 You’re **Festive Shadow**. To get that last brain cell back, you’ll have to fight your way through 11 arenas, dodge flying glasses of chaya and survive a dinner invitation from Rasheed Ikka. Santa promises a golden present if you make it all the way. You’ve already accepted the terms without reading them.
