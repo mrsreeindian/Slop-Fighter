@@ -4,9 +4,9 @@
 
 ## Official Trailer
 
-[![Watch the Slop Fighter trailer](docs/trailer-cover.png)](docs/trailer-optimized.mp4)
+https://github.com/user-attachments/assets/2a50d5e9-3f32-43cd-aaca-6c68b1d433fc
 
-[Watch or download the trailer](docs/Slop-Fighter-Trailer.mp4) · 32 seconds · English voiceover and optional captions
+*32 seconds · English voiceover · Official gameplay trailer*
 
 It’s Christmas Eve in Kerala. Santa asked AI for maximum aura. It ate every brain cell on Earth except one.
 
