@@ -4,7 +4,7 @@
 
 ## Official Trailer
 
-[![Watch the Slop Fighter trailer](docs/trailer-cover.png)](docs/Slop-Fighter-Trailer.mp4)
+[![Watch the Slop Fighter trailer](docs/trailer-cover.png)](docs/trailer-optimized.mp4)
 
 [Watch or download the trailer](docs/Slop-Fighter-Trailer.mp4) · 32 seconds · English voiceover and optional captions
 
