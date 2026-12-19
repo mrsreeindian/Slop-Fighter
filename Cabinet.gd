@@ -1,0 +1,279 @@
+extends "res://Hardware.gd"
+const INK=Color("100e21")
+const MILK=Color("fff4d4")
+const HOT=Color("fc394e")
+const GOLD=Color("ffcb43")
+const ICE=Color("67f2ee")
+const ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-./!?+':<>"
+const FONT=[
+"0e11111f111111","1e11111e11111e","0f10101010100f","1e11111111111e","1f10101e10101f","1f10101e101010",
+"0f10101711110f","1111111f111111","1f04040404041f","0702020212120c","11121418141211","1010101010101f",
+"111b1515111111","11191513111111","0e11111111110e","1e11111e101010","0e11111115120d","1e11111e141211",
+"0f10100e01011e","1f040404040404","1111111111110e","11111111110a04","1111111515150a","11110a040a1111",
+"11110a04040404","1f01020408101f","0e11131519110e","040c040404040e","1e01010e10101f","1e01010e01011e",
+"02060a121f0202","1f10101e01011e","0e10101e11110e","1f010204080808","0e11110e11110e","0e11110f01010e",
+"0000001f000000","00000000000606","01010204081010","04040404040004","0e110102040004","0004041f040400",
+"04040800000000","00040000000400","02040810080402","08040201020408"]
+var chars={}
+var sheets=[preload("res://art/shadow.png"),preload("res://art/ikka.png")]
+var discs=[preload("res://art/shadow_shot.png"),preload("res://art/ikka_shot.png")]
+var street=preload("res://art/street.png")
+var sim=preload("res://Duel.gd").new()
+var names=["FESTIVE SHADOW","RASHEED IKKA"]
+var frame=0
+var cam=95.0
+var wins=[0,0]
+var mode="title"
+var age=0
+var show_log=false
+var round_no=1
+var selected=0
+var paused_from=""
+var arena_id=7
+var enemy_color=Color.WHITE
+var intro=""
+var outcome=""
+var reply=""
+var super_name=""
+var reduced_flash=false
+
+func build_font():
+    for i in ABC.length():
+        var bitmap=Image.create(5,7,false,Image.FORMAT_RGBA8)
+        for y in 7:
+            var row=FONT[i].substr(2*y,2).hex_to_int()
+            for x in 5:
+                if row & (16>>x): bitmap.set_pixel(x,y,Color.WHITE)
+        chars[ABC[i]]=ImageTexture.create_from_image(bitmap)
+
+func rect(x,y,w,h,c):
+    if w>0: draw_rect(Rect2(round(x),round(y),round(w),round(h)),c)
+
+func say(message,x,y,k=1,c=MILK,align=0.5,shadow=true):
+    var s=str(message).to_upper()
+    var u=round(x-(s.length()*6-1)*k*align)
+    for ch in s:
+        if chars.has(ch):
+            var r=Rect2(u,round(y),5*k,7*k)
+            if shadow: draw_texture_rect(chars[ch],Rect2(r.position+Vector2(k,k),r.size),false,INK)
+            draw_texture_rect(chars[ch],r,false,c)
+        u+=6*k
+
+func tag(s,y,k=3,c=GOLD):
+    while s.length()*6*k+24>630 and k>1: k-=1
+    var size=(s.length()*6-1)*k
+    rect(308-size*0.5,y-6,size+24,7*k+14,INK)
+    rect(308-size*0.5,y-7,size+24,2,HOT)
+    say(s,320,y,k,c)
+
+func region(img,x,y,w,h,src,color=Color.WHITE):
+    draw_texture_rect_region(img,Rect2(round(x),round(y),w,h),src,color)
+
+func sprite(side,idx,x,y,dir,k=1,tint=Color.WHITE):
+    if side==1 and mode!="select":
+        tint*=enemy_color
+    draw_set_transform(Vector2(round(x),round(y)),0,Vector2(k*dir,k))
+    region(sheets[side],-94,-126,208,128,Rect2(idx%5*208,idx/5*128,208,128),tint)
+    draw_set_transform(Vector2.ZERO)
+
+func backdrop(scroll):
+    var shift=round(scroll)
+    # Shop wall, kerb, and rain-slick street travel at different speeds.
+    region(street,0,0,640,286,Rect2(shift*0.73+24,15,640,286))
+    region(street,0,286,640,74,Rect2(shift,301,640,74))
+    for j in (23 if arena_id==7 else 0):
+        var x=235+24*j-shift*0.73-24
+        if (frame/17+j)%4==0:
+            rect(x,138+sin(j*1.9)*3,3,3,GOLD)
+    for i in 35:
+        var x=fposmod(i*87.7-shift*1.16,640)
+        var y=291+(i*13)%67
+        rect(x,y,5+4*sin(frame*0.05+i),1,Color("ffb96377") if i%3==0 else Color("7395f752"))
+    for i in (44 if arena_id in [0,9] else 12):
+        var x=fposmod(i*137+frame*0.22-shift*1.1,640)
+        var y=fposmod(i*111+frame*(0.19+0.2*(i%3)),331)
+        if arena_id in [0,9]: rect(x,y,1+i%2,1+i%2,Color("ffeacaab"))
+        elif i%3==frame/26%3: rect(x,80+fposmod(y,160),1,1,Color("ffca5577"))
+
+func hud():
+    for side in 2:
+        var f=[sim.p,sim.cpu][side]
+        var x=19+337*side
+        var w=roundi(f.hp*0.262)
+        rect(x-3,22,268,18,INK)
+        rect(x-1,24,264,14,MILK)
+        rect(x,25,262,12,Color("822032"))
+        var start=x+(262-w if side==0 else 0)
+        rect(start,25,w,12,GOLD if f.hp>225 else HOT)
+        rect(start,25,w,3,Color("fff2a0"))
+        rect(start,35,w,2,Color("cb6927"))
+        say(names[side],x+side*262,5,2 if names[side].length()<=22 else 1,MILK,side)
+        for n in 2:
+            var u=x+(255-13*n if side==0 else 6+13*n)
+            draw_circle(Vector2(u,48),6,INK)
+            draw_circle(Vector2(u,48),4,GOLD if n<wins[side] else Color("654153"))
+        var a=18+428*side
+        rect(a-2,332,180,16,INK)
+        rect(a,334,176,12,Color("372a52"))
+        var width=roundi(f.meter*1.76)
+        rect(a+(176-width if side else 0),334,width,12,ICE if width<176 else GOLD)
+        for j in 4: rect(a+35+j*35,334,1,12,INK)
+        say("AURA" if f.meter<100 else "MAX",a+88,336,1,MILK)
+        if f.combo>=2: say(str(f.combo)+" HIT",596 if side else 44,66,2,GOLD,side)
+        if f.stance>0: say("MASS MODE",x+side*262,59,1,GOLD,side)
+    rect(289,3,62,46,INK)
+    rect(289,3,62,2,HOT)
+    say("--" if sim.training else "%02d"%ceili(sim.clock/60.0),320,10,5,MILK if sim.clock>600 else HOT)
+    say("%07d"%sim.score,20,45,1,MILK,0)
+    if sim.stage==29: say("FORM "+str(sim.form+1)+"/3",320,52,1,GOLD)
+    if show_log or sim.training:
+        for i in sim.history.size():
+            rect(10,74+14*i,37,12,INK)
+            say(sim.history[i],13,76+14*i,1,ICE,0)
+    if sim.training and sim.p.move>=0:
+        var move=sim.p.move
+        var data=sim.DATA[move]
+        say("FRAME %02d   %02d/%02d/%02d"%[sim.p.age,data[0],data[1],data[2]],320,52,1,ICE)
+    if sim.training:
+        say("DMG %03d   COMBO %03d"%sim.stats,320,337,1)
+        say(["IDLE","HIGH GUARD","LOW GUARD","FIGHT"][sim.dummy],620,45,1,ICE,1)
+
+# A fluted chai glass. Draw at the collision centre and trail steam behind it.
+func tea_glass(x,y,direction):
+    for i in 3:
+        var dx=x-direction*(13+i*7)
+        var dy=y-3-i*3+round(sin(frame*0.25+i)*2)
+        rect(dx-4,dy,8,2,Color("fff4d5bd"))
+        rect(dx-2,dy+2,6,2,Color("eda750ca"))
+    for i in 2:
+        for j in 4:
+            rect(x-5+i*7+round(sin(frame*0.24+j+i)*2),y-13-j*2,2,3,MILK)
+    rect(x-11,y-11,22,6,INK)
+    rect(x-10,y-7,20,11,INK)
+    rect(x-9,y+4,18,6,INK)
+    rect(x-8,y+10,16,3,INK)
+    rect(x-9,y-9,18,3,MILK)
+    rect(x-8,y-6,16,9,Color("a3451c"))
+    rect(x-7,y+3,14,5,Color("833221"))
+    rect(x-6,y-6,11,10,Color("ec852d"))
+    rect(x-8,y-6,16,2,GOLD)
+    rect(x-6,y-4,2,9,MILK)
+    rect(x+4,y-3,2,8,Color("ffac43"))
+    rect(x-6,y+8,12,3,ICE)
+    rect(x-4,y+8,6,2,MILK)
+
+func arena():
+    var shake=sim.freeze%3-1 if sim.freeze>4 and mode=="fight" and not reduced_flash else 0
+    var offset=cam+shake
+    backdrop(offset)
+    var move_labels=sim.BOSS.MOVE_NAMES.get(sim.stage,{})
+    if move_labels.has(sim.cpu.move) and sim.cpu.age<24:
+        var label=move_labels[sim.cpu.move]
+        say(label,616,67,1,GOLD,1)
+    if sim.cinematic>0: rect(0,0,640,360,Color("180c3277") if reduced_flash else Color("180c32c9"))
+    if sim.form==2: rect(0,0,640,360,Color("6f103855"))
+    for f in [sim.cpu,sim.p]:
+        var x=f.x-offset
+        var y=316-f.y
+        rect(x-43,310,86,7,Color("0e0e23b8"))
+        rect(x-33,317,66,3,Color("0e0e2399"))
+        var idx=sim.pose(f)
+        if mode=="ko" and sim.winner<2:
+            if sim.winner!=f.side:
+                idx=16 if age<9 else (17 if age<32 else 18)
+                x=clamp(x-f.face*min(age,32)*1.4,72,568)
+                y=316-abs(sin(PI*min(32,age)/32))*46
+            elif age>38:
+                idx=19
+                y=316+(age/5%2)*2
+        if f.ex and f.move>=0:
+            sprite(f.side,idx,x-9*f.face,y,f.face,1,Color("59cbff77"))
+        if f.stance>0:
+            sprite(f.side,idx,x-3*f.face,y,f.face,1,Color("ffd65d66"))
+        if f.move==sim.STEP and f.age<14:
+            sprite(f.side,idx,x-30*f.face,y,f.face,1,Color("9b83d877"))
+        if f.move==sim.MIRAGE:
+            sprite(f.side,idx,x+46*f.face,y,f.face,1,Color("a0a4ff77"))
+        sprite(f.side,idx,x,y,f.face,1,Color("ffb3b3") if f.hit>3 else Color.WHITE)
+    for s in sim.shots:
+        var x=s.x-offset
+        var y=316-s.y
+        if s.owner==1 and sim.stage==22:
+            tea_glass(x,y,sign(s.vx))
+        elif s.kind==26 and sim.stage==23:
+            for j in 6:
+                var width=[7,10,10,8,6,3][j]
+                rect(x-width,y+j*3-9,width*2,3,HOT)
+            rect(x-2,y-9,4,3,INK)
+            rect(x-6,y-6,3,3,MILK)
+        elif s.kind==sim.SLAM:
+            for j in range(5):
+                var h=6+int(abs(sin((s.time+j)*0.4))*14)
+                rect(x-24+j*9,y-h,7,h,GOLD if j%2 else MILK)
+        elif s.kind==sim.MIRAGE:
+            draw_circle(Vector2(x,y),12,Color("a484de99"))
+            draw_arc(Vector2(x,y),17,0,TAU,12,ICE,2)
+        else:
+            draw_set_transform(Vector2(round(x),round(y)),0,Vector2(sign(s.vx),1))
+            var food=s.owner==1 and sim.stage==23
+            var hue=Color("d97b51") if s.kind==25 else Color.WHITE
+            if not food and s.owner==1: hue=Color.from_hsv(arena_id*0.1,0.65,1.0)
+            draw_texture(discs[1 if food else 0],Vector2(-23,-20),hue)
+            draw_set_transform(Vector2.ZERO)
+    for spark in sim.fx:
+        for i in 12:
+            var v=Vector2.from_angle(i*PI/6)
+            var center=Vector2(spark[0]-offset,316-spark[1])
+            var radius=33-spark[2]*3
+            draw_line(center+v*radius,center+v*(radius+spark[2]*(2+i%2)),ICE if spark[3] else (GOLD if i%2 else MILK),3)
+    hud()
+    if mode=="round":
+        if age<58: tag("ROUND "+str(round_no),125,4)
+        else: tag("FIGHT!",122,5,HOT)
+    if mode=="ko":
+        tag("DRAW" if sim.winner==2 else ("K.O." if sim.clock>0 else "TIME UP"),109,5,HOT)
+    if sim.transform_time>0:
+        for i in 23:
+            var v=Vector2.from_angle(i*TAU/23)
+            var center=Vector2(sim.cpu.x-offset,245)
+            draw_line(center+v*(50+sim.transform_time),center+v*145,GOLD if sim.form==1 else HOT,2)
+        tag(names[1],88)
+    if sim.cinematic>0 and mode=="fight":
+        for i in 14:
+            var p=posmod(i*93+sim.cinematic*17,760)-120
+            rect(p,118+9*i,70+i*2,2,Color("ffd96088"))
+        sprite(sim.director,2,300,333,1 if sim.director==0 else -1,1.8)
+        tag(super_name if sim.director else "INFINITE CHRISTMAS",88,3)
+
+func portraits(victor=-1):
+    backdrop(95)
+    rect(0,0,640,360,Color("150c23bd"))
+    if victor<0:
+        tag("SECRET CHALLENGER" if sim.stage==30 else "%02d / "%(sim.stage+1)+str("BOSS" if sim.stage%3==2 else "CHALLENGER"),14,2)
+        sprite(0,0,129,340,1,2)
+        sprite(1,0,511,340,-1,2)
+        say("VS",320,141,8,HOT)
+        say(names[0],126,62,2)
+        say(names[1],511,62,2 if names[1].length()<21 else 1)
+    else:
+        sprite(victor,19,320,317+age/6%2*2,1,2)
+        tag(names[victor]+" WINS",25,3)
+    rect(0,301,640,59,INK)
+    var line=intro if victor<0 else (outcome if victor else reply)
+    say(line,320,311,2 if line.length()<52 else 1,GOLD)
+    say("PRESS START",320,338,1)
+
+func title_art():
+    backdrop(80+sin(frame*0.012)*65)
+    rect(0,0,640,360,Color("0708199e"))
+    sprite(0,[0,1,0,15][frame/17%4],78,324,1,2)
+    sprite(1,[1,0,15,0][frame/17%4],552,324,-1,2)
+    say("SLOP",320,21,8,MILK)
+    say("FIGHTER",320,85,8,HOT)
+    rect(191,153,258,2,GOLD)
+    say("CHRISTMAS  /  ARCADE EDITION",320,163,1,GOLD)
+    say("THE LAST BRAIN CELL FIGHTS BACK",320,176,1,MILK)
+    for j in 26:
+        var x=8+j*24
+        var y=6+roundi(sin(j*0.6)*4)
+        rect(x,y,3,3,Color("ffe9ab") if (frame/15+j)%4==0 else (HOT if j%2 else Color("40975b")))
