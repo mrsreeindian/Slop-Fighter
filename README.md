@@ -4,11 +4,9 @@
 
 ## Official Trailer
 
-https://github.com/mrsreeindian/Slop-Fighter/raw/refs/heads/main/docs/Slop-Fighter-Trailer.mp4
+[![Watch the Slop Fighter trailer](docs/trailer-cover.png)](docs/Slop-Fighter-Trailer.mp4)
 
-[![Watch the Slop Fighter trailer](docs/trailer-cover.png)](https://github.com/mrsreeindian/Slop-Fighter/raw/refs/heads/main/docs/Slop-Fighter-Trailer.mp4)
-
-[Watch or download the trailer](https://github.com/mrsreeindian/Slop-Fighter/raw/refs/heads/main/docs/Slop-Fighter-Trailer.mp4) · 32 seconds · English voiceover and optional captions
+[Watch or download the trailer](docs/Slop-Fighter-Trailer.mp4) · 32 seconds · English voiceover and optional captions
 
 It’s Christmas Eve in Kerala. Santa asked AI for maximum aura. It ate every brain cell on Earth except one.
 
