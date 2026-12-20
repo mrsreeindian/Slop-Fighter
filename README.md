@@ -42,9 +42,9 @@ Open **Options → Display** from the title screen or pause menu. Use Left and R
 
 - **Fullscreen** on Windows and Linux uses your monitor’s native resolution. Turn it off to choose a window size.
 - **Aspect Ratio** on Windows and Linux lets you pick 16:9, 16:10, 4:3, 5:4, 21:9 or 32:9. **Resolution** cycles through sizes for that shape. Check **Current** to see what fits on your desktop.
-- **Fit** makes the arena as large as possible. **Integer** keeps pixel edges even and can leave wider borders. If there is too little room to scale evenly, the game temporarily switches to Fit.
+- **Fit** fills the display without stretching fighters. **Integer** expands the pixel grid for crisp scaling on compatible resolutions; odd sizes use a tiny fractional adjustment so no bars are needed. If there is too little room to use integer scaling, the game switches to Fit.
 
-On Android and Web, the device or browser controls the available resolution. On touch devices, the game automatically displays a directional pad and six attack buttons outside the arena, including 3P and 3K shortcuts, Start and Back. **Touch Controls** in Display settings can also show the panel on desktop. Start confirms or skips, Back pauses or returns, and diagonal directions allow special moves. The arena stays 16:9 at every resolution.
+On Android and Web, the device or browser controls the available resolution. On touch devices, the game automatically displays a directional pad and six attack buttons outside the arena, including 3P and 3K shortcuts, Start and Back. **Touch Controls** in Display settings can also show the panel on desktop. Start confirms or skips, Back pauses or returns, and diagonal directions allow special moves. The background extends to the edges of the display; HUD elements follow the available screen space while the original combat area and fighter proportions stay unchanged. Rotate touch devices to landscape for the best play experience.
 
 Your campaign progress is saved locally on each device. Browser saves depend on your browser keeping site storage.
 

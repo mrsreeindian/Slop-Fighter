@@ -58,5 +58,31 @@ func capture():
                 game.sim.form=phase
                 game.form_change()
                 await shot(game,"11_pe10_phase_"+str(phase+1))
+    game.load_stage(23)
+    game.stage=23
+    game.match_start()
+    game.go("fight")
+    game.sim.cpu.x=game.sim.p.x+127
+    game.cam=95
+    game.sim.elapsed=90
+    game.opt[9]=0
+    for size in [Vector2i(960,540),Vector2i(960,600),Vector2i(800,600),Vector2i(960,408),Vector2i(1152,324),Vector2i(420,720)]:
+        root.size=size
+        await process_frame
+        await process_frame
+        game.update_scale()
+        print("LAYOUT ",size," visible ",root.get_visible_rect()," bounds ",game.view_bounds," offset ",game.position)
+        await shot(game,"layout_%dx%d"%[size.x,size.y])
+    game.opt[9]=1
+    root.size=Vector2i(955,575)
+    await process_frame
+    game.update_scale()
+    await shot(game,"layout_integer_955x575")
+    game.opt[9]=0
+    game.opt[10]=1
+    root.size=Vector2i(960,408)
+    await process_frame
+    game.update_scale()
+    await shot(game,"layout_touch_960x408")
     game.free()
     quit()

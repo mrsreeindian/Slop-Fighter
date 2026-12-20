@@ -1,5 +1,9 @@
 # Changelog
 
+## V1.1.1 - Responsive Display Update
+
+- Responsive, edge-to-edge arena rendering and HUD for different display aspect ratios. Fighter proportions and combat physics remain unchanged; touch controls retain their dedicated space.
+
 ## V1.1.0 - Christmas Arcade Update
 
 - Redesigned Vercel landing page with real Christmas key art, gameplay screenshots, responsive navigation, trailer player and browser game launcher.

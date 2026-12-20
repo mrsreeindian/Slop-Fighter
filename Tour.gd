@@ -72,7 +72,7 @@ func form_change():
 
 func story():
     backdrop(95)
-    rect(0,0,640,360,Color("0a0618ae"))
+    fill_view(Color("0a0618ae"))
     rect(0,0,640,44,INK)
     rect(0,284,640,76,INK)
     var line=""
@@ -107,7 +107,7 @@ func story():
 
 func stage_select():
     backdrop(95)
-    rect(0,0,640,360,Color("080916c7"))
+    fill_view(Color("080916c7"))
     tag("STAGE SELECT",22)
     sprite(1,0,487,298,-1,1.75,enemy_color)
     var fights=SELECTABLE.duplicate()

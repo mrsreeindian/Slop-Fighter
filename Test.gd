@@ -315,6 +315,16 @@ func run():
     game.load_stage(5)
     game.go("win")
     check(game.victory_frames==0 and not game.victory_audio.playing,"other boss victory has no clip")
+    for resolution in [Vector2i(1280,720),Vector2i(1920,1200),Vector2i(1024,768),Vector2i(1280,1024),Vector2i(2560,1080),Vector2i(5120,1440),Vector2i(390,844),Vector2i(853,481)]:
+        for integer in [false,true]:
+            var base=Vector2i(640,360)
+            var dimensions=game.display_layout(resolution,base,integer)
+            check(dimensions.x>=640 and dimensions.y>=360,"full frame "+str(resolution))
+            var aspect=float(resolution.x)/resolution.y
+            var error=absf(float(dimensions.x)/dimensions.y-aspect)
+            check(error<0.012,"aspect preserved "+str(resolution))
+    check(game.display_layout(Vector2i(1920,1200),Vector2i(640,360),false)==Vector2i(640,400),"16:10 adds vertical space")
+    check(game.display_layout(Vector2i(2560,1080),Vector2i(640,360),false)==Vector2i(854,360),"21:9 reveals lateral scenery")
     game.opt[10]=1
     game.update_scale()
     check(game.touch.enabled,"forced touch controls")

@@ -37,6 +37,13 @@ var outcome=""
 var reply=""
 var super_name=""
 var reduced_flash=false
+# Local screen edges in the fixed combat coordinate system.
+var view_bounds=Rect2(0,0,640,360)
+var hud_bounds=Rect2(0,0,640,360)
+
+func fill_view(color):
+    draw_rect(view_bounds.grow(2),color)
+
 
 func build_font():
     for i in ABC.length():
@@ -139,11 +146,52 @@ func food_projectile(s,x,y):
         serving_plate(x,y)
         food_steam(x,y-8,s.time)
 
+# Extend each background layer beyond the classic frame with mirrored source
+# strips. Sampling is 1:1 in logical pixels; no character or artwork distortion.
+func background_band(x0:int,x1:int,y0:int,y1:int,source_x:int,source_y:int,strip_top:int,strip_height:int):
+    var tw=street.get_width()
+    var y=y0
+    while y<y1:
+        var iy=source_y+y-strip_top
+        var my=posmod(iy,2*strip_height)
+        var fy=my>=strip_height
+        var sy=2*strip_height-1-my if fy else my
+        var dh=mini(y1-y,sy+1 if fy else strip_height-sy)
+        var x=x0
+        while x<x1:
+            var mx=posmod(x+source_x,2*tw)
+            var fx=mx>=tw
+            var sx=2*tw-1-mx if fx else mx
+            var dw=mini(x1-x,sx+1 if fx else tw-sx)
+            draw_set_transform(Vector2(x+dw if fx else x,y+dh if fy else y),0,Vector2(-1 if fx else 1,-1 if fy else 1))
+            var src=Rect2(sx-dw+1 if fx else sx,strip_top+sy-dh+1 if fy else strip_top+sy,dw,dh)
+            draw_texture_rect_region(street,Rect2(0,0,dw,dh),src)
+            x+=dw
+        y+=dh
+    draw_set_transform(Vector2.ZERO)
+
 func backdrop(scroll):
-    var shift=round(scroll)
-    # Shop wall, kerb, and rain-slick street travel at different speeds.
-    region(street,0,0,640,286,Rect2(shift*0.73+24,15,640,286))
-    region(street,0,286,640,74,Rect2(shift,301,640,74))
+    var shift=roundi(scroll)
+    var left=floori(view_bounds.position.x)-2
+    var right=ceili(view_bounds.end.x)+2
+    var top=floori(view_bounds.position.y)-2
+    var bottom=ceili(view_bounds.end.y)+2
+    var wall_x=roundi(shift*0.73+24)
+    # Sky extension reuses only the upper artwork. Street extension reuses
+    # the floor, keeping the original wall/kerb horizon at y=286.
+    if top<0: background_band(left,right,top,0,wall_x,15,0,70)
+    background_band(left,right,0,286,wall_x,15,0,301)
+    background_band(left,right,286,bottom,shift,15,301,street.get_height()-301)
+    # Tone down far-away mirrored scenery on extreme aspect ratios. This
+    # remains textured rather than masking the extra area with black bars.
+    for y in range(top,-48,8):
+        rect(left,y,right-left,mini(8,-48-y),Color(0.04,0.05,0.13,clampf((-y-48)/240.0,0.0,0.72)))
+    for y in range(408,bottom,8):
+        rect(left,y,right-left,mini(8,bottom-y),Color(0.04,0.05,0.13,clampf((y-408)/240.0,0.0,0.72)))
+    for x in range(left,-96,8):
+        rect(x,top,mini(8,-96-x),bottom-top,Color(0.04,0.05,0.13,clampf((-x-96)/280.0,0.0,0.56)))
+    for x in range(736,right,8):
+        rect(x,top,mini(8,right-x),bottom-top,Color(0.04,0.05,0.13,clampf((x-736)/280.0,0.0,0.56)))
     if sim.stage==23 and mode in ["versus","round","fight","ko","win","continue","result","pause"]:
         ikka_shop(shift)
     for j in (23 if arena_id==7 else 0):
@@ -161,47 +209,53 @@ func backdrop(scroll):
         elif i%3==frame/26%3: rect(x,80+fposmod(y,160),1,1,Color("ffca5577"))
 
 func hud():
+    var left=hud_bounds.position.x
+    var right=hud_bounds.end.x
+    var top=hud_bounds.position.y
+    var bottom=hud_bounds.end.y
+    var middle=(left+right)*0.5
+    var bar=mini(400,floori((right-left-116)*0.5))
+    var meter=mini(260,roundi(bar*176.0/262.0))
     for side in 2:
         var f=[sim.p,sim.cpu][side]
-        var x=19+337*side
-        var w=roundi(f.hp*0.262)
-        rect(x-3,22,268,18,INK)
-        rect(x-1,24,264,14,MILK)
-        rect(x,25,262,12,Color("822032"))
-        var start=x+(262-w if side==0 else 0)
-        rect(start,25,w,12,GOLD if f.hp>225 else HOT)
-        rect(start,25,w,3,Color("fff2a0"))
-        rect(start,35,w,2,Color("cb6927"))
-        say(names[side],x+side*262,5,2 if names[side].length()<=22 else 1,MILK,side)
+        var x=left+19 if side==0 else right-22-bar
+        var w=roundi(f.hp*bar/1000.0)
+        rect(x-3,top+22,bar+6,18,INK)
+        rect(x-1,top+24,bar+2,14,MILK)
+        rect(x,top+25,bar,12,Color("822032"))
+        var start=x+(bar-w if side==0 else 0)
+        rect(start,top+25,w,12,GOLD if f.hp>225 else HOT)
+        rect(start,top+25,w,3,Color("fff2a0"))
+        rect(start,top+35,w,2,Color("cb6927"))
+        say(names[side],x+side*bar,top+5,2 if names[side].length()<=22 else 1,MILK,side)
         for n in 2:
-            var u=x+(255-13*n if side==0 else 6+13*n)
-            draw_circle(Vector2(u,48),6,INK)
-            draw_circle(Vector2(u,48),4,GOLD if n<wins[side] else Color("654153"))
-        var a=18+428*side
-        rect(a-2,332,180,16,INK)
-        rect(a,334,176,12,Color("372a52"))
-        var width=roundi(f.meter*1.76)
-        rect(a+(176-width if side else 0),334,width,12,ICE if width<176 else GOLD)
-        for j in 4: rect(a+35+j*35,334,1,12,INK)
-        say(("FEAST" if side==1 and sim.stage==23 else "AURA") if f.meter<100 else "MAX",a+88,336,1,MILK)
-        if f.combo>=2: say(str(f.combo)+" HIT",596 if side else 44,66,2,GOLD,side)
-        if f.stance>0: say("MASS MODE",x+side*262,59,1,GOLD,side)
-    rect(289,3,62,46,INK)
-    rect(289,3,62,2,HOT)
-    say("--" if sim.training else "%02d"%ceili(sim.clock/60.0),320,10,5,MILK if sim.clock>600 else HOT)
-    say("%07d"%sim.score,20,45,1,MILK,0)
-    if sim.stage==29: say("FORM "+str(sim.form+1)+"/3",320,52,1,GOLD)
+            var u=x+(bar-7-13*n if side==0 else 6+13*n)
+            draw_circle(Vector2(u,top+48),6,INK)
+            draw_circle(Vector2(u,top+48),4,GOLD if n<wins[side] else Color("654153"))
+        var a=left+18 if side==0 else right-18-meter
+        rect(a-2,bottom-28,meter+4,16,INK)
+        rect(a,bottom-26,meter,12,Color("372a52"))
+        var width=roundi(f.meter*meter/100.0)
+        rect(a+(meter-width if side else 0),bottom-26,width,12,ICE if width<meter else GOLD)
+        for j in 4: rect(a+roundi(meter*(j+1)/5.0),bottom-26,1,12,INK)
+        say(("FEAST" if side==1 and sim.stage==23 else "AURA") if f.meter<100 else "MAX",a+meter*0.5,bottom-24,1,MILK)
+        if f.combo>=2: say(str(f.combo)+" HIT",right-44 if side else left+44,top+66,2,GOLD,side)
+        if f.stance>0: say("MASS MODE",x+side*bar,top+59,1,GOLD,side)
+    rect(middle-31,top+3,62,46,INK)
+    rect(middle-31,top+3,62,2,HOT)
+    say("--" if sim.training else "%02d"%ceili(sim.clock/60.0),middle,top+10,5,MILK if sim.clock>600 else HOT)
+    say("%07d"%sim.score,left+20,top+45,1,MILK,0)
+    if sim.stage==29: say("FORM "+str(sim.form+1)+"/3",middle,top+52,1,GOLD)
     if show_log or sim.training:
         for i in sim.history.size():
-            rect(10,74+14*i,37,12,INK)
-            say(sim.history[i],13,76+14*i,1,ICE,0)
+            rect(left+10,top+74+14*i,37,12,INK)
+            say(sim.history[i],left+13,top+76+14*i,1,ICE,0)
     if sim.training and sim.p.move>=0:
-        var move=sim.p.move
-        var data=sim.DATA[move]
-        say("FRAME %02d   %02d/%02d/%02d"%[sim.p.age,data[0],data[1],data[2]],320,52,1,ICE)
+        var data=sim.DATA[sim.p.move]
+        say("FRAME %02d   %02d/%02d/%02d"%[sim.p.age,data[0],data[1],data[2]],middle,top+52,1,ICE)
     if sim.training:
-        say("DMG %03d   COMBO %03d"%sim.stats,320,337,1)
-        say(["IDLE","HIGH GUARD","LOW GUARD","FIGHT"][sim.dummy],620,45,1,ICE,1)
+        say("DMG %03d   COMBO %03d"%sim.stats,middle,bottom-23,1)
+        say(["IDLE","HIGH GUARD","LOW GUARD","FIGHT"][sim.dummy],right-20,top+45,1,ICE,1)
 
 # Stage-specific attack and food effects share the normal combat renderer.
 func arena():
@@ -212,11 +266,11 @@ func arena():
     if move_labels.has(sim.cpu.move) and sim.cpu.age<24:
         var label=move_labels[sim.cpu.move]
         if sim.stage==23:
-            rect(207,331,226,18,INK)
-            say(label,320,336,1,GOLD)
-        else: say(label,616,67,1,GOLD,1)
-    if sim.cinematic>0: rect(0,0,640,360,Color("180c3277") if reduced_flash else Color("180c32c9"))
-    if sim.form==2: rect(0,0,640,360,Color("6f103855"))
+            rect(207,hud_bounds.end.y-29,226,18,INK)
+            say(label,320,hud_bounds.end.y-24,1,GOLD)
+        else: say(label,hud_bounds.end.x-24,hud_bounds.position.y+67,1,GOLD,1)
+    if sim.cinematic>0: fill_view(Color("180c3277") if reduced_flash else Color("180c32c9"))
+    if sim.form==2: fill_view(Color("6f103855"))
     for f in [sim.cpu,sim.p]:
         var x=f.x-offset
         var y=316-f.y
@@ -310,14 +364,14 @@ func draw_banter():
     var scale=2 if line.length()<47 else 1
     var width=maxi(speaker.length()*6,line.length()*6*scale)+24
     var left=floori((640-width)/2.0)
-    rect(left,79,width,40,Color("100e21ed"))
-    rect(left,79,width,2,ICE if speaker==names[0] else HOT)
-    say(speaker,320,86,1,ICE if speaker==names[0] else GOLD)
-    say(line,320,99,scale,MILK)
+    rect(left,hud_bounds.position.y+79,width,40,Color("100e21ed"))
+    rect(left,hud_bounds.position.y+79,width,2,ICE if speaker==names[0] else HOT)
+    say(speaker,320,hud_bounds.position.y+86,1,ICE if speaker==names[0] else GOLD)
+    say(line,320,hud_bounds.position.y+99,scale,MILK)
 
 func portraits(victor=-1):
     backdrop(95)
-    rect(0,0,640,360,Color("150c23bd"))
+    fill_view(Color("150c23bd"))
     if victor<0:
         tag("SECRET CHALLENGER" if sim.stage==30 else "%02d / BOSS"%fight_number,14,2)
         sprite(0,0,129,340,1,2)
@@ -345,7 +399,7 @@ func portraits(victor=-1):
 
 func title_art():
     backdrop(80+sin(frame*0.012)*65)
-    rect(0,0,640,360,Color("0708199e"))
+    fill_view(Color("0708199e"))
     sprite(0,[0,1,0,15][frame/17%4],78,324,1,2)
     sprite(1,[1,0,15,0][frame/17%4],552,324,-1,2)
     say("SLOP",320,21,8,MILK)

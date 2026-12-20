@@ -62,17 +62,31 @@ func _draw():
     paint()
     draw_touch()
 
+# Grow the logical viewport on both axes instead of stretching the 640x360 fight.
+func display_layout(screen_size:Vector2i, base:Vector2i, integer:bool) -> Vector2i:
+    var factor=minf(float(screen_size.x)/base.x,float(screen_size.y)/base.y)
+    if integer and factor>=1.0: factor=floorf(factor)
+    factor=maxf(factor,0.001)
+    return Vector2i(maxi(base.x,ceili(screen_size.x/factor)),maxi(base.y,ceili(screen_size.y/factor)))
+
 func update_scale():
     var window=get_window()
     last_window_size=window.size
     var active=bool(opt[10]) or automatic_touch()
-    if touch.configure(active,window.size):
-        window.content_scale_size=touch.size
-        position=touch.offset
-        sync_touch()
-    var integer=opt[9] and window.size.x>=touch.size.x and window.size.y>=touch.size.y
-    var stretch=Window.CONTENT_SCALE_STRETCH_INTEGER if integer else Window.CONTENT_SCALE_STRETCH_FRACTIONAL
-    if window.content_scale_stretch!=stretch: window.content_scale_stretch=stretch
+    if touch.configure(active,window.size): sync_touch()
+    var logical=display_layout(window.size,touch.size,bool(opt[9]))
+    window.content_scale_aspect=Window.CONTENT_SCALE_ASPECT_EXPAND
+    # Fractional scaling fills odd resolutions; integer mode chooses an expanded
+    # pixel grid, keeping pixels even except for unavoidable subpixel rounding.
+    window.content_scale_stretch=Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+    if window.content_scale_size!=logical: window.content_scale_size=logical
+    var aspect=float(maxi(1,window.size.x))/maxi(1,window.size.y)
+    var actual=Vector2(logical)
+    if actual.x/actual.y<aspect: actual.x=actual.y*aspect
+    else: actual.y=actual.x/aspect
+    position=((actual-Vector2(touch.size))*0.5).floor()+touch.offset
+    view_bounds=Rect2(-position,actual)
+    hud_bounds=Rect2(0,0,640,360) if touch.enabled else view_bounds
     queue_redraw()
 
 func sync_touch():
@@ -537,7 +551,7 @@ func paint():
     if mode in ["gift","intro","dance"]: story()
     elif mode=="display":
         backdrop(95)
-        rect(0,0,640,360,Color("090817e9"))
+        fill_view(Color("090817e9"))
         tag("DISPLAY",21)
         var size_now=get_window().size
         var res=RESOLUTIONS[opt[8]]
@@ -557,11 +571,11 @@ func paint():
                 say(value,515,y,2,color,1)
             elif selected==i: say(">",105,y,2,GOLD)
         say("CURRENT   %dX%d"%[size_now.x,size_now.y],320,249,2,ICE)
-        var hint="WINDOW PRESETS FIT YOUR DESKTOP. THE ARENA STAYS 16:9."
+        var hint="WINDOW PRESETS FIT YOUR DESKTOP. THE BACKGROUND EXPANDS."
         if opt[7]: hint="FULLSCREEN USES YOUR MONITOR. SWITCH OFF TO CHOOSE A WINDOW SIZE."
         if automatic_window(): hint="WINDOW SIZE IS MANAGED BY YOUR DEVICE OR BROWSER."
         if selected==4: hint="AUTO SHOWS CONTROLS ON TOUCH DEVICES. ON SHOWS THEM EVERYWHERE."
-        if selected==3: hint="FIT USES THE MOST SPACE. INTEGER KEEPS PIXELS EVEN."
+        if selected==3: hint="FIT FILLS SCREEN. INTEGER EXPANDS THE PIXEL GRID."
         if opt[9] and (size_now.x<touch.size.x or size_now.y<touch.size.y): hint="USING FIT UNTIL THE WINDOW CAN SHOW ALL PIXELS."
         say(hint,320,287,1,MILK)
         say("LEFT / RIGHT TO CHANGE     ESC TO RETURN",320,330,1,ICE)
@@ -572,7 +586,7 @@ func paint():
     elif mode=="win": portraits(results)
     elif mode=="secret_offer":
         backdrop(95)
-        rect(0,0,640,360,Color("08091bcf"))
+        fill_view(Color("08091bcf"))
         tag("SECRET CHALLENGER",62,4,HOT)
         say("GOVIND RAJ",320,145,4,GOLD)
         say("THE MIDNIGHT PHANTOM",320,195,2)
@@ -587,7 +601,7 @@ func paint():
             say(("> " if selected==i else "")+entry,320,191+i*20,2,GOLD if i==selected else MILK)
     else:
         backdrop(95)
-        rect(0,0,640,360,Color("090817e9"))
+        fill_view(Color("090817e9"))
         if mode=="continue":
             say("CONTINUE?",320,88,5)
             say(10-age/60,320,155,10,GOLD)

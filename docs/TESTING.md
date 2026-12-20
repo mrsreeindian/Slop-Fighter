@@ -28,3 +28,9 @@ The Windows executable started and exited successfully with the updated pack in 
 - 221 automated checks passed (including the two requested taglines), including three distinct food projectiles, the alternating seven-shot super, counter cues, neutral player/other boss projectiles, and four original sound resources.
 - Easy + secret and Arcade campaign simulations completed all 11 matches and all Pe10 phases, with Govind Raj still unlockable. Rendered entrance, food barrage, super and victory screenshots.
 - Windows, Linux and Web exports compiled; the local Vercel web pack has been refreshed. Android release installer and physical-device tests are pending.
+
+## Responsive viewport update
+
+- 255 automated checks passed, including logical viewport layouts for 16:9, 16:10, 4:3, 5:4, 21:9, 32:9, portrait and odd pixel dimensions in Fit and Integer modes.
+- Captured native rendered frames at 960×540, 960×600, 800×600, 960×408, 1152×324 and 420×720, plus integer and side-rail touch layouts. Background and HUD expand while combat geometry stays fixed.
+- Full campaign simulation completed all 11 fights and all three Pe10 forms, reaching credits with zero retries. Windows, Linux and Web exports succeeded.
