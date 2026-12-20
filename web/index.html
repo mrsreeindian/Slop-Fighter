@@ -12,244 +12,192 @@
   <link rel="icon" type="image/webp" href="media/brand.webp">
   
   <style>
-    :root { color-scheme:dark; --bg:#101019; --surface:#191823; --line:#37323e; --cream:#fff1db; --muted:#b9b2bf; --gold:#ffd078; --red:#ed434f; --max:1240px }
-    * { box-sizing:border-box }
-    [hidden] { display:none!important }
-    html { scroll-behavior:smooth; scroll-padding-top:96px }
-    body { margin:0;background:var(--bg);color:var(--cream);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5 }
-    a { color:inherit;text-decoration:none }
-    button { font:inherit;color:inherit;cursor:pointer }
-    button:disabled { opacity:.6;cursor:wait }
-    a:focus-visible,button:focus-visible,summary:focus-visible { outline:3px solid var(--gold);outline-offset:4px }
-    .wrap { width:min(var(--max),calc(100% - 64px));margin-inline:auto }
-    .site-header { position:sticky;top:0;z-index:10;background:#101019f5;border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top) }
-    .header-inner { display:flex;align-items:center;justify-content:space-between;gap:28px;min-height:76px }
-    .brand { display:flex;align-items:center;gap:11px;flex-shrink:0 }
-    .brand img { width:44px;height:44px;object-fit:cover;border:1px solid #8c5436;border-radius:9px }
-    .wordmark { font-weight:950;font-size:18px;line-height:1.05;letter-spacing:-.045em }
-    .wordmark span { display:block;color:var(--gold);font-size:10px;letter-spacing:.17em;font-weight:750;margin-top:4px }
-    .desktop-nav,.header-actions,.game-actions { display:flex;align-items:center;gap:25px }
-    .desktop-nav a,.quiet-link { color:var(--muted);font-weight:650;font-size:14px;transition:color .15s }
-    .desktop-nav a:hover,.quiet-link:hover { color:var(--cream) }
-    .button { display:inline-flex;justify-content:center;align-items:center;gap:10px;border:1px solid transparent;min-height:48px;padding:12px 22px;font-size:14px;font-weight:800;line-height:1.25;border-radius:5px;transition:background .15s,border-color .15s,transform .15s }
-    .button:hover { transform:translateY(-1px) }
-    .primary { color:#1d1416;background:var(--gold);border-color:var(--gold);box-shadow:0 3px 0 #a36a2b }
-    .primary:hover { background:#ffdf9f }
-    .secondary { background:#1c1b26;color:var(--cream);border-color:#504552 }
-    .secondary:hover { background:#272530;border-color:#a18b83 }
-    .compact { min-height:40px;padding:9px 15px;font-size:13px }
-    .mobile-menu { display:none; position:relative }
-    .mobile-menu summary { cursor:pointer;color:var(--cream);font-size:13px;font-weight:700;list-style:none;padding:9px 10px;border:1px solid var(--line);border-radius:5px }
-    .mobile-menu summary::-webkit-details-marker { display:none }
-    .menu-items { position:absolute;right:0;top:calc(100% + 12px);min-width:180px;background:#1c1a26;box-shadow:0 12px 40px #0009;padding:8px;border:1px solid var(--line);border-radius:6px }
-    .menu-items a { display:block;padding:10px 12px;border-radius:4px;font-size:14px }
-    .menu-items a:hover { background:#2c2837 }
-    .hero { display:grid;grid-template-columns:minmax(340px,.88fr) minmax(0,1.2fr);align-items:stretch;gap:30px;padding:38px 0 30px }
-    .hero-copy { display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:26px 0 30px }
-    .eyebrow { color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;margin:0 0 12px }
-    h1 { font-size:clamp(70px,7.9vw,120px);line-height:.8;letter-spacing:-.065em;margin:8px 0 25px;font-weight:1000;text-transform:uppercase;font-stretch:condensed }
-    h1 span { display:block;color:var(--red);text-shadow:0 3px 0 #7c1c2d }
-    .hero-description { max-width:440px;font-size:18px;line-height:1.55;color:#d9d1d2;margin:0 0 25px }
-    .hero-description strong { color:var(--cream);font-weight:800 }
-    .hero-actions { display:flex;flex-wrap:wrap;gap:11px;margin:0 0 18px }
-    .hero-meta { margin:0;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:10px }
-    .hero-meta .dot { width:4px;height:4px;background:#8b7480;border-radius:50% }
-    .hero-art { position:relative;min-height:0;aspect-ratio:1586/992;align-self:center;overflow:hidden;border:1px solid #805644;border-radius:8px;background:#191524;box-shadow:0 15px 45px #0005 }
-    .hero-art img { display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:48% center }
-    .hero-art::after { content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #ffcc7666;pointer-events:none;border-radius:7px }
-    .facts { display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);margin-bottom:57px }
-    .fact { display:flex;align-items:center;gap:13px;padding:19px 20px;min-width:0 }
-    .fact + .fact { border-left:1px solid var(--line) }
-    .fact strong { font-size:26px;color:var(--gold);line-height:1;font-weight:900;white-space:nowrap }
-    .fact span { color:var(--muted);font-size:13px;line-height:1.35 }
-    .section-heading { display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:17px }
-    h2 { font-size:clamp(26px,3.2vw,38px);letter-spacing:-.04em;line-height:1.1;margin:0;font-weight:850 }
-    .section-heading p,.section-description { margin:0;color:var(--muted);font-size:14px;max-width:430px }
-    .fighters { padding-bottom:54px }
-    .cards { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px }
-    .fighter { border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--surface) }
-    .fighter img { display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;image-rendering:pixelated;background:#241e2c }
-    .fighter-info { padding:14px 14px 16px }
-    .fighter-info h3 { margin:0 0 4px;font-size:18px;line-height:1.2;letter-spacing:-.025em }
-    .fighter-info p { margin:0;color:var(--muted);font-size:13px }
-    .roster { color:var(--muted);font-size:14px;margin:18px 0 0;line-height:1.75 }
-    .roster strong { color:var(--cream) }
-    .play-guide { display:grid;grid-template-columns:1fr 1.1fr;gap:36px;align-items:center;padding:30px 34px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin-bottom:55px }
-    .play-guide .section-description { margin:11px 0 19px }
-    .controls { display:grid;grid-template-columns:1fr 1fr;gap:10px }
-    .control { padding:11px 13px;background:#11111a;border:1px solid #39313f;border-radius:5px;display:flex;flex-direction:column;gap:6px }
-    .control span { font-size:12px;color:var(--muted) }
-    kbd { font:700 14px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--gold) }
-    .footer { border-top:1px solid var(--line);padding:24px 0 max(24px,env(safe-area-inset-bottom));font-size:13px;color:var(--muted) }
-    .footer-inner { display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap }
-    .footer-links { display:flex;gap:20px;flex-wrap:wrap }
-    .footer a:hover { color:var(--cream) }
-    dialog { width:min(880px,calc(100% - 28px));background:var(--surface);color:var(--cream);border:1px solid #695061;border-radius:8px;padding:0;box-shadow:0 24px 80px #000b }
-    dialog::backdrop { background:#070710d9 }
-    .dialog-title { display:flex;justify-content:space-between;align-items:center;padding:12px 15px;border-bottom:1px solid var(--line) }
-    .dialog-title h2 { font-size:18px }
-    dialog video { display:block;width:100%;max-height:75vh;aspect-ratio:16/9;background:black }
-    #screen { position:relative;flex:1;min-height:0;background:#05050b;overflow:hidden }
-    #canvas { position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none;image-rendering:pixelated }
-    .playing { height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:env(safe-area-inset-bottom) }
-    .playing .site-header { flex:none;position:static }
-    .playing .header-inner { min-height:58px }
-    .playing .brand img { width:35px;height:35px }
-    .playing .wordmark span { display:none }
-    .playing .desktop-nav,.playing .header-actions,.playing .mobile-menu { display:none }
-    .game-actions { gap:8px }
-    #gate { position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at center,#241b2f,#101019 72%);text-align:center }
-    .loading { max-width:460px;width:100%;padding:25px }
-    .loading img { width:96px;height:96px;border-radius:14px;object-fit:cover;margin:0 0 18px }
-    .loading h2 { margin:0 0 16px;font-size:28px }
-    .loading p { color:var(--muted);margin:16px 0 }
-    progress { width:100%;height:8px;accent-color:var(--gold) }
-    .rotate { display:none }
-    @media (orientation:portrait) and (pointer:coarse) { .rotate { display:block;color:var(--gold)!important } }
-    @media (max-width:1000px) {
-      .wrap { width:calc(100% - 40px) }
-      .header-inner { gap:17px }
-      .desktop-nav,.header-actions { gap:17px }
-      .hero { grid-template-columns: minmax(290px,.85fr) minmax(0,1.15fr);gap:20px }
-      h1 { font-size:clamp(60px,9vw,95px) }
-      .hero-art { min-height:0 }
-      .cards { grid-template-columns:repeat(2,minmax(0,1fr)) }
-      .section-heading { align-items:start }
-    }
-    @media (max-width:720px) {
-      html { scroll-padding-top:82px }
-      .wrap { width:calc(100% - 32px) }
-      .header-inner { min-height:64px;gap:12px }
-      .brand img { width:36px;height:36px }
-      .wordmark { font-size:16px }
-      .wordmark span { font-size:8px;margin-top:3px }
-      .desktop-nav,.header-actions .quiet-link { display:none }
-      .header-actions { margin-left:auto;gap:8px }
-      .mobile-menu { display:block }
-      .header-actions .button { padding:8px 12px;min-height:36px }
-      .hero { grid-template-columns:1fr;gap:18px;padding:22px 0 }
-      .hero-copy { padding:4px 0 0 }
-      h1 { font-size:clamp(62px,14vw,100px);margin-bottom:17px }
-      .hero-description { font-size:16px;margin-bottom:19px }
-      .hero-art { aspect-ratio:8/5;min-height:0 }
-      .hero-art img { object-position:center }
-      .hero-actions { margin-bottom:15px;gap:9px }
-      .hero-actions .button { padding:12px 15px }
-      .facts { margin-bottom:34px }
-      .fact { flex-direction:column;align-items:flex-start;gap:7px;padding:13px 9px }
-      .fact strong { font-size:20px }
-      .fact span { font-size:11px }
-      .section-heading { display:block }
-      .section-heading p { margin-top:8px }
-      .fighters { padding-bottom:34px }
-      .cards { gap:9px }
-      .fighter-info { padding:11px 10px 13px }
-      .fighter-info h3 { font-size:16px }
-      .fighter-info p { font-size:12px }
-      .play-guide { grid-template-columns:1fr;gap:17px;padding:20px;margin-bottom:34px }
-      .footer-inner { display:block }
-      .footer-links { margin-top:12px }
-      .playing .header-inner { min-height:48px }
-      .playing .wordmark { font-size:15px }
-      .game-actions .button { min-height:32px;padding:6px 10px;font-size:12px }
-    }
-    @media (max-width:350px) { .wrap { width:calc(100% - 20px) } .brand { gap:6px }.brand img { width:29px;height:29px }.header-inner { gap:7px } .wordmark { font-size:14px } .wordmark span { font-size:7px } .mobile-menu summary { padding:7px }.fact strong { font-size:17px } }
-    @media (max-height:440px) and (orientation:landscape) { .playing .header-inner { min-height:33px }.playing .brand img { width:25px;height:25px }.game-actions .button { min-height:28px;padding:4px 10px }.loading img { width:55px;height:55px;margin-bottom:7px } }
-    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto } * { transition:none!important } }
+    :root{color-scheme:dark;--ink:#100e17;--surface:#1b1723;--line:#ffffff1e;--cream:#fff3df;--muted:#bcb0bd;--gold:#ffc96e;--red:#f24b5c;--ember:#9b333f}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    html,body{min-height:100%;margin:0}
+    body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--ink);color:var(--cream);line-height:1.45}
+    a{color:inherit;text-decoration:none}
+    button{font:inherit;color:inherit;cursor:pointer}
+    button:disabled{opacity:.65;cursor:wait}
+    button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+    img{display:block;max-width:100%}
+    .site-header{position:relative;z-index:5;background:#16131df5;border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 0 0}
+    .header-inner{max-width:1720px;margin:auto;min-height:70px;display:flex;align-items:center;gap:34px;padding:0 28px}
+    .brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+    .brand img{width:43px;height:43px;border:1px solid #9c6a54;border-radius:8px}
+    .wordmark{font-size:20px;line-height:1;font-weight:1000;font-style:italic;letter-spacing:-.055em;white-space:nowrap}
+    .wordmark span{display:block;color:var(--gold);font-size:9px;font-weight:800;font-style:normal;letter-spacing:.15em;margin-top:5px}
+    .desktop-nav{display:flex;align-items:stretch;align-self:stretch;gap:6px}
+    .desktop-nav a{position:relative;display:flex;align-items:center;justify-content:center;min-width:86px;padding:0 14px;white-space:nowrap;text-transform:uppercase;font-size:12px;font-weight:800;letter-spacing:.065em;color:var(--muted);border-bottom:3px solid transparent}
+    .desktop-nav a:hover{color:var(--cream);background:#ffffff07}
+    .desktop-nav a[aria-current=page]{color:var(--gold);background:#ffc96e0b;border-color:var(--gold)}
+    .header-actions,.game-actions{margin-left:auto;display:flex;align-items:center;gap:9px;flex-shrink:0}
+    .header-version{font-size:12px;color:var(--muted);font-weight:650;white-space:nowrap;margin-right:5px}
+    .button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 16px;border:1px solid transparent;border-radius:4px;font-size:13px;font-weight:850;letter-spacing:.035em;transition:background .15s,filter .15s,transform .15s;text-align:center}
+    .button:hover{filter:brightness(1.1);transform:translateY(-1px)}
+    .primary{background:linear-gradient(135deg,#ffc96e,#ffad53);color:#231622;border-color:#ffe0a6;box-shadow:0 3px 0 #a96d39;text-transform:uppercase}
+    .secondary{background:#2a2433;border-color:#706075;color:var(--cream)}
+    .compact{min-height:36px;padding:8px 11px;font-size:12px}
+    #landing{min-height:calc(100dvh - 71px);display:flex;flex-direction:column;position:relative;isolation:isolate;overflow:hidden}
+    #landing::before{content:"";position:absolute;inset:0;z-index:-2;background:url("cover.webp") center 47%/cover no-repeat;opacity:.22;filter:blur(9px) saturate(.82);transform:scale(1.05)}
+    #landing::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(130deg,#0f0d18e8 9%,#17121eaa 49%,#100e17ed 96%)}
+    .lobby{width:min(1500px,calc(100% - 56px));margin:auto;flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 0}
+    .lobby-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(285px,.9fr);gap:16px;align-items:stretch}
+    .stage{min-width:0;min-height:460px;position:relative;isolation:isolate;overflow:hidden;border:1px solid #8e6a62;border-radius:7px;background:#211622;box-shadow:0 15px 45px #0005}
+    .stage-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 43%;z-index:-2}
+    .stage::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0c0918f2 0%,#0e0a1a40 38%,transparent 68%),linear-gradient(90deg,#100a1a44,transparent 56%)}
+    .stage-content{min-height:inherit;display:flex;flex-direction:column;justify-content:space-between;padding:25px 28px}
+    .season{display:inline-flex;align-self:flex-start;background:#160f1bd9;border:1px solid #a77961;border-radius:3px;padding:7px 10px;color:var(--gold);font-size:10px;font-weight:900;letter-spacing:.15em;text-transform:uppercase}
+    .stage-bottom{max-width:590px}
+    h1{font-weight:1000;font-style:italic;text-transform:uppercase;letter-spacing:-.07em;font-size:clamp(49px,5.8vw,94px);line-height:.83;margin:0 0 16px;text-shadow:3px 4px 0 #14101c}
+    h1 span{color:var(--red)}
+    .stage-bottom p{font-size:clamp(13px,1.5vw,17px);color:#f2e5dc;margin:0;max-width:460px;font-weight:650;text-shadow:0 2px 3px #000}
+    .launch{display:flex;flex-direction:column;background:#18141feb;border:1px solid #6a475b;border-radius:7px;overflow:hidden;box-shadow:0 18px 45px #0004}
+    .launch-header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:9px;background:linear-gradient(125deg,#37202c,#1e1825)}
+    .launch-header h2{font-size:17px;text-transform:uppercase;letter-spacing:.075em;font-weight:950;margin:0}
+    .ready{display:flex;align-items:center;gap:6px;font-size:11px;color:#c2e9bd;font-weight:700;white-space:nowrap}
+    .ready::before{content:"";width:7px;height:7px;border-radius:50%;background:#85dba3}
+    .launch-main{padding:18px 20px 20px;display:flex;flex-direction:column;gap:14px;flex:1}
+    .mode-list{display:grid;gap:8px}
+    .mode-item{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:11px;padding:11px 12px;background:#241d2c;border:1px solid #443448;border-left:3px solid #795060;border-radius:3px;min-width:0}
+    .mode-item:first-child{border-left-color:var(--gold);background:#392731;border-color:#775338;border-left-color:var(--gold)}
+    .mode-mark{width:40px;height:40px;display:grid;place-items:center;background:#17131f;border:1px solid #573e50;border-radius:4px;color:var(--gold);font-size:22px;font-weight:1000}
+    .mode-item h3{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.075em;margin:0 0 3px}
+    .mode-item p{font-size:12px;color:var(--muted);margin:0;line-height:1.35}
+    .launch-bottom{margin-top:auto}
+    .play-button{width:100%;min-height:64px;font-size:22px;font-style:italic;font-weight:1000;letter-spacing:.03em}
+    .launch-note{font-size:11px;text-align:center;color:var(--muted);margin:10px 0 0}
+    .lobby-strip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);margin-top:14px;gap:14px}
+    .tile{display:flex;align-items:center;gap:13px;padding:11px 14px;min-height:74px;background:#18141edc;border:1px solid var(--line);border-radius:5px;min-width:0;text-align:left}
+    button.tile{width:100%;font:inherit;color:inherit}
+    .tile:hover{border-color:#89606d;background:#211927}
+    .tile img{width:92px;height:52px;object-fit:cover;border:1px solid #6c4658;border-radius:3px;flex-shrink:0}
+    .tile .tile-icon{display:grid;place-items:center;width:43px;height:43px;flex-shrink:0;border-radius:4px;background:#302433;border:1px solid #664051;color:var(--gold);font-size:21px;font-weight:950}
+    .tile strong{font-size:13px;text-transform:uppercase;font-weight:900;letter-spacing:.04em;display:block}
+    .tile span:not(.tile-icon){font-size:12px;color:var(--muted);display:block;margin-top:3px}
+    .tile .arrow{margin-left:auto;color:var(--gold)!important;font-size:20px!important;white-space:nowrap}
+    .section-panel{width:min(1260px,100%);margin:0 auto;background:#18141fe8;border:1px solid #755063;border-radius:7px;padding:25px;box-shadow:0 20px 50px #0005}
+    .section-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px;border-bottom:1px solid var(--line);padding-bottom:16px}
+    .section-heading h2{font-size:27px;text-transform:uppercase;font-style:italic;font-weight:950;letter-spacing:-.035em;margin:0}
+    .section-heading p{font-size:13px;color:var(--muted);margin:4px 0 0}
+    .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .fighter{background:#251e2d;border:1px solid #573e50;border-radius:4px;overflow:hidden}
+    .fighter img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;image-rendering:pixelated}
+    .fighter-info{padding:13px}
+    .fighter-info h3{font-size:16px;margin:0 0 5px}
+    .fighter-info p{font-size:12px;color:var(--muted);margin:0}
+    .roster{margin:20px 0 0;color:var(--muted);font-size:13px;line-height:1.8}
+    .roster strong{color:var(--cream)}
+    .guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+    .guide{background:#241d2b;border:1px solid #4f3848;border-radius:4px;padding:17px}
+    .guide h3{margin:0 0 14px;text-transform:uppercase;font-size:15px}
+    .control{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+    kbd{color:var(--gold);border:1px solid #665064;background:#18131f;border-radius:3px;padding:4px 7px;font:700 11px ui-monospace,Consolas,monospace}
+    .download-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .download-card{background:#241d2d;border:1px solid #4f3848;border-radius:4px;padding:23px;display:flex;flex-direction:column;align-items:start}
+    .download-card h3{margin:0;font-size:22px}
+    .download-card p{margin:10px 0 20px;color:var(--muted);font-size:14px}
+    .download-card a{margin-top:auto}
+    .footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:15px 28px max(15px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#100d17b9;font-size:12px;color:var(--muted)}
+    .footer-links{display:flex;gap:18px;flex-wrap:wrap}
+    .footer a:hover{color:var(--cream)}
+    dialog{width:min(880px,calc(100% - 28px));background:var(--surface);color:var(--cream);border:1px solid #795365;border-radius:7px;padding:0;box-shadow:0 24px 80px #000b}
+    dialog::backdrop{background:#070710d9}
+    .dialog-title{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+    .dialog-title h2{font-size:17px;margin:0}
+    dialog video{display:block;width:100%;max-height:75vh;aspect-ratio:16/9;background:#000}
+    #screen{position:relative;flex:1;min-height:0;background:#0b0912;overflow:hidden}
+    #canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none;image-rendering:pixelated}
+    .playing{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:env(safe-area-inset-bottom)}
+    .playing .site-header{flex:none}
+    .playing .header-inner{min-height:53px}
+    .playing .brand img{width:32px;height:32px}
+    .playing .wordmark span,.playing .desktop-nav,.playing .header-actions{display:none}
+    #gate{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at center,#302034,#110e18 75%);text-align:center}
+    .loading{max-width:440px;width:100%;padding:22px}
+    .loading img{width:90px;height:90px;border-radius:9px;margin:0 auto 18px}
+    .loading h2{margin:0 0 16px;font-size:25px}
+    .loading p{color:var(--muted);margin:16px 0}
+    progress{width:100%;height:8px;accent-color:var(--gold)}
+    .rotate{display:none}
+    @media (orientation:portrait) and (pointer:coarse){.rotate{display:block;color:var(--gold)!important}}
+    @media(max-width:1000px){.header-inner{gap:15px;padding:0 18px}.desktop-nav a{min-width:68px;padding:0 8px;font-size:11px}.header-version{display:none}.lobby{width:calc(100% - 36px)}.stage{min-height:430px}.stage-content{padding:20px}.lobby-grid{grid-template-columns:minmax(0,1.5fr) minmax(265px,1fr)}.launch-main,.launch-header{padding:15px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.tile img{width:62px;height:42px}.tile{padding:10px;gap:9px}}
+    @media(max-width:720px){.header-inner{flex-wrap:wrap;gap:0;padding:9px 14px 0;min-height:0}.brand img{width:36px;height:36px}.wordmark{font-size:18px}.header-actions{margin-left:auto}.header-actions .button{font-size:11px}.desktop-nav{order:3;width:100%;margin-top:8px;min-height:39px;gap:0;justify-content:space-between}.desktop-nav a{flex:1;min-width:0;padding:0 4px;font-size:10px}.lobby{width:calc(100% - 24px);padding:15px 0;justify-content:flex-start}.lobby-grid{grid-template-columns:1fr;gap:10px}.stage{min-height:280px;aspect-ratio:1.4}.stage-content{padding:16px}.stage-art{object-position:center 42%}h1{font-size:clamp(45px,11vw,70px);margin-bottom:10px}.stage-bottom p{font-size:13px}.season{font-size:9px}.launch-main{gap:10px}.launch-header{padding:13px}.mode-item{padding:7px 9px;grid-template-columns:32px 1fr;gap:8px}.mode-mark{width:30px;height:30px;font-size:17px}.mode-item h3{font-size:12px}.mode-item p{font-size:11px}.play-button{min-height:53px;font-size:19px}.lobby-strip{grid-template-columns:1fr;gap:8px;margin-top:10px}.tile{min-height:61px}.tile img{width:76px;height:44px}.section-panel{padding:14px}.section-heading h2{font-size:22px}.section-heading{gap:8px}.cards{gap:8px}.fighter-info{padding:9px}.guide-grid,.download-grid{grid-template-columns:1fr}.footer{padding:13px}.playing .header-inner{flex-wrap:nowrap;min-height:45px;padding:6px 10px;gap:7px}.playing .wordmark{font-size:15px}.playing .brand img{width:28px;height:28px}.game-actions .button{padding:5px 7px;font-size:11px;min-height:30px}}
+    @media(max-height:440px) and (orientation:landscape){.playing .header-inner{min-height:32px}.playing .brand img{width:23px;height:23px}.game-actions .button{min-height:27px;padding:4px 9px}.loading img{width:48px;height:48px;margin-bottom:7px}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a id="brand" class="brand" href="#play" aria-label="Slop Fighter home">
-        <img src="media/brand.webp" width="44" height="44" alt="">
-        <div class="wordmark">SLOP FIGHTER<span>CHRISTMAS ARCADE</span></div>
-      </a>
-      <nav class="desktop-nav" aria-label="Main navigation">
-        <a href="#fighters">Fighters</a>
-        <a href="#controls">Controls</a>
-        <a href="https://github.com/mrsreeindian/Slop-Fighter/releases/latest" target="_blank" rel="noopener">Downloads</a>
-      </nav>
-      <div class="header-actions">
-        <a class="quiet-link" href="https://github.com/mrsreeindian/Slop-Fighter" target="_blank" rel="noopener">GitHub ↗</a>
-        <button class="button primary compact" data-start type="button">Play now</button>
-        <details class="mobile-menu"><summary>Menu</summary><nav class="menu-items" aria-label="Mobile navigation">
-          <a href="#fighters">Fighters</a><a href="#controls">Controls</a>
-          <a href="https://github.com/mrsreeindian/Slop-Fighter/releases/latest" target="_blank" rel="noopener">Downloads ↗</a>
-          <a href="https://github.com/mrsreeindian/Slop-Fighter" target="_blank" rel="noopener">GitHub ↗</a>
-        </nav></details>
-      </div>
-      <div class="game-actions" id="game-actions" hidden>
-        <button id="fullscreen" class="button secondary compact" type="button" hidden>Fullscreen</button>
-        <button id="exit" class="button secondary compact" type="button">Exit game</button>
-      </div>
-    </div>
-  </header>
-
+  <header class="site-header"><div class="header-inner">
+    <a id="brand" class="brand" href="#play" aria-label="Slop Fighter home"><img src="media/brand.webp" width="43" height="43" alt=""><div class="wordmark">SLOP FIGHTER<span>CHRISTMAS ARCADE</span></div></a>
+    <nav class="desktop-nav" aria-label="Lobby navigation">
+      <a data-nav="play" href="#play" aria-current="page">Play</a>
+      <a data-nav="fighters" href="#fighters">Fighters</a>
+      <a data-nav="controls" href="#controls">Controls</a>
+      <a data-nav="downloads" href="#downloads">Downloads</a>
+    </nav>
+    <div class="header-actions"><span class="header-version">V1.1.1</span><a class="button secondary compact" href="https://github.com/mrsreeindian/Slop-Fighter" target="_blank" rel="noopener">GitHub ↗</a></div>
+    <div class="game-actions" id="game-actions" hidden><button id="fullscreen" class="button secondary compact" type="button" hidden>Fullscreen</button><button id="exit" class="button secondary compact" type="button">Exit game</button></div>
+  </div></header>
   <main id="landing">
-    <section id="play" class="wrap hero" aria-labelledby="game-title">
-      <div class="hero-copy">
-        <p class="eyebrow">Christmas Eve · Kerala</p>
-        <h1 id="game-title">Slop <span>Fighter</span></h1>
-        <p class="hero-description"><strong>One brain cell. Eleven fights. One suspiciously well-wrapped present.</strong> Play as Festive Shadow and take on Kerala's most chaotic Christmas arcade challengers.</p>
-        <div class="hero-actions">
-          <button class="button primary" data-start type="button">▶ &nbsp; Play in browser</button>
-          <button class="button secondary" id="watch-trailer" type="button">Watch trailer</button>
+    <section class="lobby" data-view="play" aria-label="Game lobby">
+      <div class="lobby-grid">
+        <div class="stage">
+          <img class="stage-art" src="cover.webp" width="1586" height="992" alt="Festive Shadow faces Pe10, Dev Ji and Rizz Khan on a Christmas-lit Kerala street" fetchpriority="high">
+          <div class="stage-content">
+            <span class="season">Christmas Eve · Kerala</span>
+            <div class="stage-bottom"><h1>Slop <span>Fighter</span></h1><p>One brain cell. Eleven fights. One suspiciously well-wrapped present.</p></div>
+          </div>
         </div>
-        <p class="hero-meta"><span>Free to play</span><span class="dot" aria-hidden="true"></span><span>Keyboard, controller &amp; touch</span></p>
+        <aside class="launch" aria-label="Play Slop Fighter">
+          <div class="launch-header"><h2>Game lobby</h2><span class="ready">Single-player</span></div>
+          <div class="launch-main">
+            <div class="mode-list" aria-label="Modes available inside the game">
+              <div class="mode-item"><span class="mode-mark" aria-hidden="true">✦</span><div><h3>Arcade</h3><p>Eleven boss fights. One final boss.</p></div></div>
+              <div class="mode-item"><span class="mode-mark" aria-hidden="true">↔</span><div><h3>Stage Select</h3><p>Challenge your favourite boss.</p></div></div>
+              <div class="mode-item"><span class="mode-mark" aria-hidden="true">+</span><div><h3>Training</h3><p>Master combos and special moves.</p></div></div>
+            </div>
+            <div class="launch-bottom"><button class="button primary play-button" data-start type="button">▶ &nbsp; Play now</button><p class="launch-note">Free · No account required · Local saves</p></div>
+          </div>
+        </aside>
       </div>
-      <picture class="hero-art">
-        <img src="cover.webp" width="1586" height="992" fetchpriority="high" alt="Festive Shadow faces Pe10, Dev Ji and Rizz Khan on a Christmas-lit street in Kerala.">
-      </picture>
-    </section>
-    <div class="wrap facts" aria-label="Game highlights">
-      <div class="fact"><strong>11</strong><span>Campaign fights</span></div>
-      <div class="fact"><strong>1</strong><span>Secret challenger</span></div>
-      <div class="fact"><strong>3</strong><span>Final boss forms</span></div>
-    </div>
-
-    <section id="fighters" class="wrap fighters" aria-labelledby="fighters-title">
-      <div class="section-heading"><h2 id="fighters-title">The road to Pe10</h2><p>Meet the updated bosses in screenshots from the game.</p></div>
-      <div class="cards">
-        <article class="fighter">
-          <img src="media/dev-ji.webp" width="640" height="360" loading="lazy" alt="Dev Ji facing Festive Shadow at Christmas Junction">
-          <div class="fighter-info"><h3>Dev Ji</h3><p>“Ath eppo parayan kazhiyila”</p></div>
-        </article>
-        <article class="fighter">
-          <img src="media/rasheed-ikka.webp" width="640" height="360" loading="lazy" alt="Rasheed Ikka's porotta and beef-fry stall in a fight">
-          <div class="fighter-info"><h3>Rasheed Ikka</h3><p>Unlimited porotta and beef.</p></div>
-        </article>
-        <article class="fighter">
-          <img src="media/rizz-khan.webp" width="640" height="360" loading="lazy" alt="Rizz Khan in the Christmas Warrior Arena">
-          <div class="fighter-info"><h3>Rizz Khan</h3><p>“Ammayi!! fish fry”</p></div>
-        </article>
-        <article class="fighter">
-          <img src="media/pe10.webp" width="640" height="360" loading="lazy" alt="Final boss Pe10 in a festive red suit in his throne room">
-          <div class="fighter-info"><h3>Pe10</h3><p>Three forms. One final present.</p></div>
-        </article>
-      </div>
-      <p class="roster"><strong>Also in the arcade:</strong> Selmon Bhai · Barroz Pappa · Vijay na · Putturumees · Balayya Garu · Odiyan · Sampoornesh Babu. And a secret challenger at the Midnight Club.</p>
-    </section>
-
-    <section id="controls" class="wrap play-guide" aria-labelledby="guide-title">
-      <div>
-        <h2 id="guide-title">Ready to fight?</h2>
-        <p class="section-description">Win two rounds to take a regular match. Practice in Training or fight through Arcade. Your campaign progress is saved in your browser.</p>
-        <a class="button secondary" href="https://github.com/mrsreeindian/Slop-Fighter/releases/latest" target="_blank" rel="noopener">Get Windows, Linux or Android installers ↗</a>
-      </div>
-      <div class="controls" aria-label="Quick keyboard controls">
-        <div class="control"><kbd>A / D</kbd><span>Move · hold away to block</span></div>
-        <div class="control"><kbd>W / S</kbd><span>Jump / crouch</span></div>
-        <div class="control"><kbd>J / K / L</kbd><span>Light / medium / heavy punch</span></div>
-        <div class="control"><kbd>U / I / O</kbd><span>Light / medium / heavy kick</span></div>
+      <div class="lobby-strip">
+        <button class="tile" id="watch-trailer" type="button"><img src="media/dev-ji.webp" alt=""><div><strong>Official trailer</strong><span>43 seconds · Watch now</span></div><span class="arrow" aria-hidden="true">▶</span></button>
+        <a class="tile" href="#fighters"><img src="media/pe10.webp" alt=""><div><strong>Boss roster</strong><span>Meet the challengers</span></div><span class="arrow" aria-hidden="true">›</span></a>
+        <a class="tile" href="#controls"><span class="tile-icon" aria-hidden="true">⌨</span><div><strong>How to play</strong><span>Keyboard, gamepad &amp; touch</span></div><span class="arrow" aria-hidden="true">›</span></a>
       </div>
     </section>
-    <footer class="footer"><div class="wrap footer-inner">
-      <span>© 2026 Sreedev M Nair · Independent parody game</span>
-      <div class="footer-links"><a href="https://github.com/mrsreeindian/Slop-Fighter" target="_blank" rel="noopener">Source &amp; credits</a><a href="licenses/index.html">Licenses</a></div>
-    </div></footer>
+    <section class="lobby" data-view="fighters" hidden aria-labelledby="fighters-title">
+      <div class="section-panel"><div class="section-heading"><div><h2 id="fighters-title">The road to Pe10</h2><p>Actual gameplay screenshots from Slop Fighter.</p></div><a class="button secondary compact" href="#play">← Lobby</a></div>
+        <div class="cards">
+          <article class="fighter"><img src="media/dev-ji.webp" width="640" height="360" loading="lazy" alt="Dev Ji at Christmas Junction"><div class="fighter-info"><h3>Dev Ji</h3><p>“Ath eppo parayan kazhiyila”</p></div></article>
+          <article class="fighter"><img src="media/rasheed-ikka.webp" width="640" height="360" loading="lazy" alt="Rasheed Ikka's porotta and beef-fry stall"><div class="fighter-info"><h3>Rasheed Ikka</h3><p>Unlimited porotta and beef.</p></div></article>
+          <article class="fighter"><img src="media/rizz-khan.webp" width="640" height="360" loading="lazy" alt="Rizz Khan in the Christmas Warrior Arena"><div class="fighter-info"><h3>Rizz Khan</h3><p>“Ammayi!! fish fry”</p></div></article>
+          <article class="fighter"><img src="media/pe10.webp" width="640" height="360" loading="lazy" alt="Pe10 in his throne room"><div class="fighter-info"><h3>Pe10</h3><p>Three forms. One final present.</p></div></article>
+        </div>
+        <p class="roster"><strong>Also in the arcade:</strong> Selmon Bhai · Barroz Pappa · Vijay na · Putturumees · Balayya Garu · Odiyan · Sampoornesh Babu. And a secret challenger at the Midnight Club.</p>
+      </div>
+    </section>
+    <section class="lobby" data-view="controls" hidden aria-labelledby="guide-title">
+      <div class="section-panel"><div class="section-heading"><div><h2 id="guide-title">Controls</h2><p>Win two rounds. Hold away from your opponent to block.</p></div><a class="button secondary compact" href="#play">← Lobby</a></div>
+        <div class="guide-grid">
+          <div class="guide"><h3>Keyboard</h3><div class="control">Move / block <kbd>A / D</kbd></div><div class="control">Jump / crouch <kbd>W / S</kbd></div><div class="control">Light / medium / heavy punch <kbd>J K L</kbd></div><div class="control">Light / medium / heavy kick <kbd>U I O</kbd></div><div class="control">All punches / kicks <kbd>Q / E</kbd></div><div class="control">Confirm / pause <kbd>Enter / Esc</kbd></div></div>
+          <div class="guide"><h3>Gamepad &amp; touch</h3><div class="control">Move / jump / crouch <kbd>D-pad / Stick</kbd></div><div class="control">Punch <kbd>X / Y / RB</kbd></div><div class="control">Kick <kbd>A / B / RT</kbd></div><div class="control">All punches / kicks <kbd>LB / LT</kbd></div><div class="control">Confirm / pause <kbd>Start / View</kbd></div><p class="roster">Touch controls appear automatically on supported devices. You can change controls and display settings in Options.</p></div>
+        </div>
+      </div>
+    </section>
+    <section class="lobby" data-view="downloads" hidden aria-labelledby="download-title">
+      <div class="section-panel"><div class="section-heading"><div><h2 id="download-title">Download Slop Fighter</h2><p>Play offline with a native installer from GitHub Releases.</p></div><a class="button secondary compact" href="#play">← Lobby</a></div>
+        <div class="download-grid">
+          <article class="download-card"><h3>Windows</h3><p>64-bit Windows setup installer.</p><a class="button primary" href="https://github.com/mrsreeindian/Slop-Fighter/releases/latest" target="_blank" rel="noopener">Get installer ↗</a></article>
+          <article class="download-card"><h3>Linux</h3><p>Debian / Ubuntu amd64 installer.</p><a class="button primary" href="https://github.com/mrsreeindian/Slop-Fighter/releases/latest" target="_blank" rel="noopener">Get DEB ↗</a></article>
+          <article class="download-card"><h3>Android</h3><p>Release APK for ARM devices, Android 7.0+.</p><a class="button primary" href="https://github.com/mrsreeindian/Slop-Fighter/releases/latest" target="_blank" rel="noopener">Get APK ↗</a></article>
+        </div>
+      </div>
+    </section>
+    <footer class="footer"><span>© 2026 Sreedev M Nair · Independent parody game</span><div class="footer-links"><a href="https://github.com/mrsreeindian/Slop-Fighter" target="_blank" rel="noopener">Source &amp; credits</a><a href="licenses/index.html">Licenses</a></div></footer>
   </main>
-
   <section id="screen" aria-label="Slop Fighter game" hidden>
     <canvas id="canvas" tabindex="0" aria-label="Slop Fighter game"></canvas>
     <div id="gate" aria-label="Game loading">
@@ -306,7 +254,8 @@
       });
     }
     function exitGame() {
-      if(launchState==="running"&&!window.confirm("Return to the landing page? The current match will end; saved Arcade progress will remain.")) return;
+      if(launchState==="running"&&!window.confirm("Return to the lobby? The current match will end; saved Arcade progress will remain.")) return;
+      if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
       location.reload();
     }
     document.getElementById("exit").addEventListener("click",exitGame);
@@ -344,7 +293,18 @@
       }
     }
     document.querySelectorAll("[data-start]").forEach(button=>button.addEventListener("click",startGame));
-    document.querySelectorAll(".menu-items a").forEach(a=>a.addEventListener("click",()=>document.querySelector(".mobile-menu").open=false));
+    const views=["play","fighters","controls","downloads"];
+    function showView(){
+      const name=location.hash.slice(1);
+      const view=views.includes(name)?name:"play";
+      document.querySelectorAll("[data-view]").forEach(panel=>panel.hidden=panel.dataset.view!==view);
+      document.querySelectorAll("[data-nav]").forEach(link=>{
+        if(link.dataset.nav===view)link.setAttribute("aria-current","page");
+        else link.removeAttribute("aria-current");
+      });
+    }
+    window.addEventListener("hashchange",showView);
+    showView();
     const trailer=document.getElementById("trailer"),video=document.getElementById("trailer-video");
     document.getElementById("watch-trailer").addEventListener("click",()=>{
       if(!video.getAttribute("src"))video.src="media/trailer.mp4";
@@ -356,4 +316,3 @@
   </script>
 </body>
 </html>
-
