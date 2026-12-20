@@ -3,8 +3,10 @@ const ACTIONS=["LEFT","RIGHT","JUMP","CROUCH","LP","MP","HP","LK","MK","HK","STA
 const KEYS=["A","D","W","S","J","K","L","U","I","O","Enter","Escape","Q","E"]
 const PAD=["P14","P15","P12","P13","P2","P3","P10","P0","P1","RT","P6","P4","P9","LT"]
 const MENU=["ARCADE","STAGE SELECT","TRAINING","MOVE LIST","OPTIONS","HIGH SCORES","CREDITS","EXIT"]
-const SETTINGS=["DIFFICULTY","STICK ZONE","TRIGGER","RUMBLE","INPUT LOG","VOLUME","KEYBOARD","GAMEPAD","DEFAULTS","BACK","REDUCED FLASH","FULLSCREEN"]
-const OPT=[1,3,4,6,0,6,0,0]
+const SETTINGS=["DIFFICULTY","STICK ZONE","TRIGGER","RUMBLE","INPUT LOG","VOLUME","KEYBOARD","GAMEPAD","DEFAULTS","BACK","REDUCED FLASH","FULLSCREEN","RESOLUTION","PIXEL SCALE"]
+const OPT=[1,3,4,6,0,6,0,0,0,0]
+const RESOLUTIONS=[Vector2i(1280,720),Vector2i(640,480),Vector2i(800,600),Vector2i(1024,768),Vector2i(1280,800),Vector2i(1366,768),Vector2i(1600,900),Vector2i(1920,1080),Vector2i(1920,1200),Vector2i(2560,1080),Vector2i(2560,1440),Vector2i(3440,1440),Vector2i(3840,2160)]
+var applied_display=Vector3i(-1,-1,-1)
 const GUIDE=["A D  WALK / HOLD AWAY TO GUARD","W  JUMP   S  CROUCH / LOW BLOCK","J K L  PUNCH    U I O  KICK","LP + LK  THROW","DOWN DF F + P  FROSTBOLT","F DOWN DF + P  UPPERCUT","DOWN DB B + K  SANTA SWEEP","HOLD B THEN F + P  SILENT NIGHT","TWO P OR K  EX SPECIAL / 40","QCF QCF + P OR 3P  SUPER / 100"]
 var keys=KEYS.duplicate()
 var pad=PAD.duplicate()
@@ -44,8 +46,7 @@ func apply_settings():
     trigger_zone=opt[2]*0.1
     show_log=bool(opt[4])
     reduced_flash=bool(opt[6])
-    if DisplayServer.get_name()!="headless":
-        DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if opt[7] else DisplayServer.WINDOW_MODE_WINDOWED)
+    apply_display()
     var file=ConfigFile.new()
     file.set_value("keys","kb",keys)
     file.set_value("keys","pad",pad)
@@ -57,6 +58,30 @@ func apply_settings():
     file.set_value("keys","secret_pending",secret_pending)
     file.set_value("keys","chapter_continues",chapter_continues)
     if file.save(profile)!=OK: push_warning("Save directory unavailable")
+
+func apply_display():
+    opt[7]=clampi(int(opt[7]),0,1)
+    opt[8]=clampi(int(opt[8]),0,RESOLUTIONS.size()-1)
+    opt[9]=clampi(int(opt[9]),0,1)
+    if DisplayServer.get_name()=="headless": return
+    var desired=Vector3i(opt[7],opt[8],opt[9])
+    if desired==applied_display: return
+    var window=get_window()
+    window.min_size=Vector2i(320,180)
+    window.content_scale_stretch=Window.CONTENT_SCALE_STRETCH_INTEGER if opt[9] else Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+    if desired.x!=applied_display.x:
+        DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if opt[7] else DisplayServer.WINDOW_MODE_WINDOWED)
+    if not opt[7] and (desired.x!=applied_display.x or desired.y!=applied_display.y):
+        var usable=DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
+        var target=RESOLUTIONS[opt[8]]
+        if usable.size.x>0 and usable.size.y>0:
+            var available=Vector2i(maxi(320,usable.size.x-32),maxi(180,usable.size.y-80))
+            var factor=minf(1.0,minf(float(available.x)/target.x,float(available.y)/target.y))
+            target=Vector2i(Vector2(target)*factor)
+        DisplayServer.window_set_size(target)
+        if usable.size.x>0 and usable.size.y>0:
+            DisplayServer.window_set_position(usable.position+(usable.size-target)/2)
+    applied_display=desired
 
 func down(i):
     return held.has(keys[i]) or held.has(pad[i])
@@ -287,6 +312,13 @@ func step():
         opt[selected-4]=1-opt[selected-4]
         apply_settings()
         return
+    if mode=="settings" and selected in [12,13]:
+        var d=int(tap(1) or pressed.has("Right") or ok)-int(tap(0) or pressed.has("Left"))
+        if d:
+            if selected==12: opt[8]=posmod(opt[8]+d,RESOLUTIONS.size())
+            else: opt[9]=1-opt[9]
+            apply_settings()
+        return
     if mode=="title" and selected==0 and unlocked>0 and (tap(0) or pressed.has("Left")):
         arcade=true
         tour_score=0
@@ -388,6 +420,11 @@ func paint():
                 label+="   "+(["EASY","ARCADE","HARD"][opt[i]] if i==0 else str(opt[i]))
             if mode=="settings" and i in [10,11]:
                 label+="   "+("ON" if opt[i-4] else "OFF")
+            if mode=="settings" and i==12:
+                var res=RESOLUTIONS[opt[8]]
+                label+="   "+str(res.x)+"X"+str(res.y)
+            if mode=="settings" and i==13:
+                label+="   "+("INTEGER" if opt[9] else "FIT")
             if mode=="bind":
                 label+="   "+("PRESS KEY" if active and bind else str(pad[i] if pad_mode else keys[i]))
             if label=="DUMMY": label+="  "+["IDLE","HIGH","LOW","CPU"][sim.dummy]
