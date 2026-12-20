@@ -13,9 +13,9 @@ The first public release of Slop Fighter, an independent Christmas-themed arcade
 
 ### Downloads
 
-- Windows ZIP: extract everything, then launch `SlopFighter.exe`.
-- Linux ZIP: extract, allow `SlopFighter.x86_64` to execute if needed, then launch it.
-- Android APK: install directly; this build is debug-signed for sideloading, not Play Store distribution.
+- Windows setup: run `SlopFighter-Christmas-Windows-Setup.exe` for a per-user installation and Start menu shortcut. The installer is unsigned.
+- Linux: install the Debian/Ubuntu amd64 package with `sudo apt install ./SlopFighter-Christmas-Linux-amd64.deb`, or extract the portable ZIP on another compatible Linux distribution.
+- Android APK: install the non-debuggable release-signed v1.0.0 build directly; Play Store distribution requires separate setup.
 - Web ZIP: extracted static hosting files and Vercel configuration. A compatible WebGL 2 browser and HTTP(S) hosting are required.
 - SHA-256 manifest verifies the release downloads.
 

@@ -32,3 +32,9 @@ InspectSettings.gd
 .godot/export_credentials.cfg
 # Deployable browser pack is part of the static Vercel site.
 !web/*.pck
+
+# Private signing material (never distribute with source or builds).
+*.keystore
+*.jks
+*.p12
+keystore-password.txt

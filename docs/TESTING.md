@@ -14,5 +14,5 @@ The Windows executable started and exited successfully with the updated pack in 
 
 - Touch controls: multi-finger, diagonal, independent release, special input and layout reflow tests. Windows rendering and synthetic touch hit targets verified at 1280x720, 1440x640 and 540x920.
 - Web: local HTTP preview loaded the exported WebAssembly game, navigated to Stage Select, opened a match, and used Display settings and clickable on-screen controls. Browser console returned no errors.
-- Android: signed debug APK exported; APK signature schemes v2 and v3 verified. ARM64 and ARM32, minSdk 24, targetSdk 35. No physical Android playtest yet.
+- Android: the v1.0.0 release APK was exported using the release template, aligned, and signed with the project release key. APK signature schemes v2 and v3, non-debuggable manifest, version 1.0.0, and ZIP alignment were verified. ARM64 and ARM32, minSdk 24, targetSdk 35. No physical Android playtest yet.
 - Linux: x86-64 standalone executable exported. The user ran the headless startup smoke test from their own WSL terminal and reported exit code 0. Graphical gameplay and physical controller testing on Linux remain outstanding.
