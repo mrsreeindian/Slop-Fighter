@@ -3,11 +3,118 @@ const ACTIONS=["LEFT","RIGHT","JUMP","CROUCH","LP","MP","HP","LK","MK","HK","STA
 const KEYS=["A","D","W","S","J","K","L","U","I","O","Enter","Escape","Q","E"]
 const PAD=["P14","P15","P12","P13","P2","P3","P10","P0","P1","RT","P6","P4","P9","LT"]
 const MENU=["ARCADE","STAGE SELECT","TRAINING","MOVE LIST","OPTIONS","HIGH SCORES","CREDITS","EXIT"]
-const SETTINGS=["DIFFICULTY","STICK ZONE","TRIGGER","RUMBLE","INPUT LOG","VOLUME","KEYBOARD","GAMEPAD","DEFAULTS","BACK","REDUCED FLASH","FULLSCREEN","RESOLUTION","PIXEL SCALE"]
-const OPT=[1,3,4,6,0,6,0,0,0,0]
-const RESOLUTIONS=[Vector2i(1280,720),Vector2i(640,480),Vector2i(800,600),Vector2i(1024,768),Vector2i(1280,800),Vector2i(1366,768),Vector2i(1600,900),Vector2i(1920,1080),Vector2i(1920,1200),Vector2i(2560,1080),Vector2i(2560,1440),Vector2i(3440,1440),Vector2i(3840,2160)]
+const SETTINGS=["DIFFICULTY","STICK ZONE","TRIGGER","RUMBLE","INPUT LOG","VOLUME","KEYBOARD","GAMEPAD","DISPLAY","REDUCED FLASH","DEFAULTS","BACK"]
+const OPT=[1,3,4,6,0,6,0,0,0,0,0]
+# Preset indices are stored in existing profiles. Append new sizes only.
+const RESOLUTIONS=[
+    Vector2i(1280,720),Vector2i(640,480),Vector2i(800,600),Vector2i(1024,768),
+    Vector2i(1280,800),Vector2i(1366,768),Vector2i(1600,900),Vector2i(1920,1080),
+    Vector2i(1920,1200),Vector2i(2560,1080),Vector2i(2560,1440),Vector2i(3440,1440),
+    Vector2i(3840,2160),Vector2i(2560,1600),Vector2i(1280,1024),Vector2i(5120,1440),
+    Vector2i(640,360),Vector2i(1600,1000),Vector2i(1280,960),Vector2i(3840,1080),
+    Vector2i(1600,1200),Vector2i(1600,1280),Vector2i(1680,720)
+]
+const RATIOS=["16:9","16:10","4:3","5:4","21:9","32:9"]
+const PRESETS=[[16,0,5,6,7,10,12],[4,17,8,13],[1,2,3,18,20],[14,21],[22,9,11],[19,15]]
+const DISPLAY_ROWS=["FULLSCREEN","ASPECT RATIO","RESOLUTION","PIXEL SCALE","TOUCH CONTROLS","BACK"]
+var touch=preload("res://TouchControls.gd").new()
+var touch_detected=false
+
+func ratio_index():
+    for i in PRESETS.size():
+        if opt[8] in PRESETS[i]: return i
+    return 0
+
+func adjust_display(direction):
+    var group=ratio_index()
+    match selected:
+        0: opt[7]=1-opt[7]
+        1:
+            var height=RESOLUTIONS[opt[8]].y
+            var choices=PRESETS[posmod(group+direction,PRESETS.size())]
+            opt[8]=choices[0]
+            for id in choices:
+                if abs(RESOLUTIONS[id].y-height)<abs(RESOLUTIONS[opt[8]].y-height):
+                    opt[8]=id
+        2:
+            var sizes=PRESETS[group]
+            opt[8]=sizes[posmod(sizes.find(opt[8])+direction,sizes.size())]
+        3: opt[9]=1-opt[9]
+        4: opt[10]=1-opt[10]
+    apply_settings()
+
+# Keep the game canvas intact, with extra space for native multi-touch controls.
+var last_window_size=Vector2i.ZERO
+
+func automatic_window():
+    return OS.has_feature("web") or OS.has_feature("mobile")
+
+func automatic_touch():
+    return touch_detected or OS.has_feature("mobile") or (OS.has_feature("web") and DisplayServer.is_touchscreen_available())
+
+func _process(_delta):
+    if get_window().size!=last_window_size: update_scale()
+
+func draw_touch():
+    touch.paint(self)
+
+func _draw():
+    paint()
+    draw_touch()
+
+func update_scale():
+    var window=get_window()
+    last_window_size=window.size
+    var active=bool(opt[10]) or automatic_touch()
+    if touch.configure(active,window.size):
+        window.content_scale_size=touch.size
+        position=touch.offset
+        sync_touch()
+    var integer=opt[9] and window.size.x>=touch.size.x and window.size.y>=touch.size.y
+    var stretch=Window.CONTENT_SCALE_STRETCH_INTEGER if integer else Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+    if window.content_scale_stretch!=stretch: window.content_scale_stretch=stretch
+    queue_redraw()
+
+func sync_touch():
+    var actions=touch.active_actions()
+    for i in ACTIONS.size():
+        var code="T"+str(i)
+        if i in actions:
+            if code not in held:
+                held.append(code)
+                pressed.append(code)
+        else: held.erase(code)
+
+func _input(event):
+    if event is InputEventScreenTouch or event is InputEventScreenDrag:
+        if not touch.enabled:
+            touch_detected=true
+            update_scale()
+            return
+        var point=event.position-position
+        var active=not (event is InputEventScreenTouch and (not event.pressed or event.canceled))
+        touch.update(event.index,point,active)
+        sync_touch()
+        return
+    if touch.enabled and not OS.has_feature("mobile"):
+        if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+            touch.update(-1,event.position-position,event.pressed)
+            sync_touch()
+        elif event is InputEventMouseMotion and -1 in touch.fingers:
+            touch.update(-1,event.position-position,true)
+            sync_touch()
+    super._input(event)
+
+func _notification(what):
+    super._notification(what)
+    if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
+        if touch!=null: touch.fingers.clear()
+        pressed.clear()
+    elif what==NOTIFICATION_WM_GO_BACK_REQUEST:
+        if "Escape" not in pressed: pressed.append("Escape")
+
 var applied_display=Vector3i(-1,-1,-1)
-const GUIDE=["A D  WALK / HOLD AWAY TO GUARD","W  JUMP   S  CROUCH / LOW BLOCK","J K L  PUNCH    U I O  KICK","LP + LK  THROW","DOWN DF F + P  FROSTBOLT","F DOWN DF + P  UPPERCUT","DOWN DB B + K  SANTA SWEEP","HOLD B THEN F + P  SILENT NIGHT","TWO P OR K  EX SPECIAL / 40","QCF QCF + P OR 3P  SUPER / 100"]
+const GUIDE=["A D  WALK / HOLD AWAY TO GUARD","W  JUMP   S  CROUCH / LOW BLOCK","J K L  PUNCH    U I O  KICK","LP + LK  THROW","DOWN DF F + P  FROSTBOLT","F DOWN DF + P  UPPERCUT","DOWN DB B + K  FESTIVE SWEEP","HOLD B THEN F + P  SILENT NIGHT","TWO P OR K  EX SPECIAL / 40","QCF QCF + P OR 3P  SUPER / 100"]
 var keys=KEYS.duplicate()
 var pad=PAD.duplicate()
 var opt=OPT.duplicate()
@@ -18,8 +125,15 @@ var return_to="title"
 var results=0
 var profile="user://arcade.cfg"
 var choosing_training=false
+const BALAYYA_STAGE=17
+const BALAYYA_VICTORY=preload("res://audio/balayya_victory.mp3")
+var victory_audio=AudioStreamPlayer.new()
+var victory_frames=0
 
 func boot():
+    get_tree().quit_on_go_back=false
+    add_child(victory_audio)
+    victory_audio.stream=BALAYYA_VICTORY
     build_font()
     var file=ConfigFile.new()
     if file.load(profile)==OK:
@@ -35,7 +149,10 @@ func boot():
     if keys.size()!=KEYS.size(): keys=KEYS.duplicate()
     if pad.size()!=PAD.size(): pad=PAD.duplicate()
     while opt.size()<OPT.size(): opt.append(OPT[opt.size()])
-    unlocked=clampi(unlocked,0,29)
+    # Older saves point to a fight ID, including retired supporting fights.
+    if unlocked>0:
+        unlocked=CAMPAIGN[mini(CAMPAIGN.bsearch(unlocked),CAMPAIGN.size()-1)]
+        if unlocked==CAMPAIGN[0]: unlocked=0
     apply_settings()
     sim.reset()
     load_stage(23)
@@ -63,12 +180,17 @@ func apply_display():
     opt[7]=clampi(int(opt[7]),0,1)
     opt[8]=clampi(int(opt[8]),0,RESOLUTIONS.size()-1)
     opt[9]=clampi(int(opt[9]),0,1)
+    opt[10]=clampi(int(opt[10]),0,1)
     if DisplayServer.get_name()=="headless": return
+    if automatic_window():
+        update_scale()
+        return
     var desired=Vector3i(opt[7],opt[8],opt[9])
-    if desired==applied_display: return
+    if desired==applied_display:
+        update_scale()
+        return
     var window=get_window()
     window.min_size=Vector2i(320,180)
-    window.content_scale_stretch=Window.CONTENT_SCALE_STRETCH_INTEGER if opt[9] else Window.CONTENT_SCALE_STRETCH_FRACTIONAL
     if desired.x!=applied_display.x:
         DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if opt[7] else DisplayServer.WINDOW_MODE_WINDOWED)
     if not opt[7] and (desired.x!=applied_display.x or desired.y!=applied_display.y):
@@ -82,18 +204,31 @@ func apply_display():
         if usable.size.x>0 and usable.size.y>0:
             DisplayServer.window_set_position(usable.position+(usable.size-target)/2)
     applied_display=desired
+    update_scale()
 
 func down(i):
-    return held.has(keys[i]) or held.has(pad[i])
+    return held.has(keys[i]) or held.has(pad[i]) or held.has("T"+str(i))
 func tap(i):
-    return pressed.has(keys[i]) or pressed.has(pad[i])
+    return pressed.has(keys[i]) or pressed.has(pad[i]) or pressed.has("T"+str(i))
 func sound(id,vol=1.0):
     if opt[5]>0: play_audio(id,vol*opt[5]*0.1)
 func go(dest):
+    victory_audio.stop()
+    victory_frames=0
+    if dest=="win" and stage==BALAYYA_STAGE and results==1 and opt[5]>0:
+        # Let the victory recording replace the normal stage music.
+        for player in pool: player.stop()
+        victory_audio.volume_db=linear_to_db(opt[5]*0.1)
+        victory_audio.play()
+        victory_frames=ceili(BALAYYA_VICTORY.get_length()*60)
     age=0
     selected=0
     bind=false
     mode=dest
+func leave():
+    victory_audio.stop()
+    super.leave()
+
 func match_start(training=false):
     load_stage(stage)
     sim.training=training
@@ -107,15 +242,19 @@ func match_start(training=false):
 func options():
     if mode=="pause":
         return ["RESUME","RESET","DUMMY","MOVE LIST","OPTIONS","QUIT MATCH"] if sim.training else ["RESUME","REMATCH","MOVE LIST","OPTIONS","QUIT MATCH"]
+    if mode=="display": return DISPLAY_ROWS
     if mode=="settings": return SETTINGS
     if mode=="bind": return ACTIONS
     if mode=="result": return ["REMATCH","TITLE"]
-    return MENU
+    return title_options()
+func title_options():
+    return MENU.slice(0,7) if OS.has_feature("web") else MENU
 func key_input():
     var raw=pressed[0]
-    if raw=="Escape":
+    if raw=="Escape" or raw=="T11":
         bind=false
         return
+    if raw.begins_with("T") and raw.substr(1).is_valid_int(): return
     var is_pad=(raw.begins_with("P") and raw.substr(1).is_valid_int()) or raw in ["LT","RT"]
     if is_pad!=pad_mode: return
     var arr=pad if pad_mode else keys
@@ -137,7 +276,7 @@ func step():
     var ok=tap(10) or pressed.has("Enter") or pressed.has("P0")
     var back=tap(11) or pressed.has("Escape") or pressed.has("P1")
     var period=[15,12,16,11,13,10,15,12,11,10,14][arena_id]
-    if mode in ["title","versus","round","fight","win"] and frame%period==0:
+    if mode in ["title","versus","round","fight","win"] and victory_frames==0 and frame%period==0:
         var beat=frame/period
         var index=(beat*(1+2*(arena_id%3)))%16
         var note=[0,3,7,3,10,7,8,5,0,3,7,10,8,7,5,2][index]
@@ -151,17 +290,18 @@ func step():
             go("title")
             return
         var turn=int(tap(3) or pressed.has("Down"))-int(tap(2) or pressed.has("Up"))
-        turn+=10*(int(tap(1) or pressed.has("Right"))-int(tap(0) or pressed.has("Left")))
-        selected=posmod(selected+turn,31 if secret_unlocked else 30)
+        turn+=(int(tap(1) or pressed.has("Right"))-int(tap(0) or pressed.has("Left")))
+        selected=posmod(selected+turn,SELECTABLE.size()+int(secret_unlocked))
         if turn: sound("tap")
-        if stage!=selected: load_stage(selected)
+        var target=SELECTABLE[selected] if selected<SELECTABLE.size() else 30
+        if stage!=target: load_stage(target)
         if ok:
             arcade=false
             match_start(choosing_training)
         return
     if mode=="intro":
         if ok or age>=675:
-            stage=0
+            stage=CAMPAIGN[0]
             match_start()
         return
     if mode=="secret_offer":
@@ -171,7 +311,7 @@ func step():
         elif back or age>=600:
             secret_pending=false
             apply_settings()
-            stage=24
+            stage=26
             match_start()
         return
     if mode=="gift":
@@ -191,7 +331,7 @@ func step():
         if tap(11) or pressed.has("Escape") or pressed.has("P6"):
             go("pause")
             return
-        if sim.training and pressed.has("Enter"):
+        if sim.training and (pressed.has("Enter") or tap(10)):
             sim.reset()
         var buttons=0
         var hold=0
@@ -216,7 +356,7 @@ func step():
             go("ko")
         return
     if mode=="versus":
-        if age==1 and stage%3==2: sound("n"+str(arena_id))
+        if age==1: sound("n"+str(arena_id))
         if age>204 or ok: go("round")
         return
     if mode=="round":
@@ -237,10 +377,10 @@ func step():
                             secret_unlocked=true
                             secret_pending=false
                             tour_score+=69420
-                            unlocked=24
+                            unlocked=26
                         else:
-                            unlocked=0 if stage==29 else stage+1
-                            if stage==20: chapter_continues=0
+                            unlocked=0 if stage==CAMPAIGN.back() else CAMPAIGN[CAMPAIGN.find(stage)+1]
+                            if stage==14: chapter_continues=0
                             if stage==23 and chapter_continues==0:
                                 secret_pending=true
                         mark=tour_score if unlocked>0 else 0
@@ -258,24 +398,24 @@ func step():
                 go("round")
         return
     if mode=="win":
-        if age>184 or ok:
+        if age>=maxi(185,victory_frames) or ok or (victory_frames>0 and back):
             if results: go("continue")
-            elif stage==29 and arcade:
-                load_stage(29)
+            elif stage==CAMPAIGN.back() and arcade:
+                load_stage(CAMPAIGN.back())
                 go("gift")
             elif arcade and stage==23 and secret_pending:
                 go("secret_offer")
             elif arcade and stage==30:
-                stage=24
+                stage=26
                 match_start()
             elif arcade:
-                stage+=1
+                stage=CAMPAIGN[CAMPAIGN.find(stage)+1]
                 match_start()
             else: go("result")
         return
     if mode=="continue":
         if ok:
-            if arcade and stage in [21,22,23]:
+            if arcade and stage in [17,20,23]:
                 chapter_continues+=1
                 apply_settings()
             match_start()
@@ -283,13 +423,26 @@ func step():
             if arcade and stage==30:
                 secret_pending=false
                 apply_settings()
-                stage=24
+                stage=26
                 match_start()
             else: go("title")
         elif age%60==0: sound("tap")
         return
     if mode in ["scores","moves","credits"]:
         if ok or back: go(return_to)
+        return
+    if mode=="display":
+        if back or (ok and selected==5):
+            go("settings")
+            selected=SETTINGS.find("DISPLAY")
+            return
+        var visible_rows=[3,4,5] if automatic_window() else ([0,3,4,5] if opt[7] else [0,1,2,3,4,5])
+        var move=int(tap(3) or pressed.has("Down"))-int(tap(2) or pressed.has("Up"))
+        if move:
+            selected=visible_rows[posmod(visible_rows.find(selected)+move,visible_rows.size())]
+            sound("tap")
+        var direction=int(tap(1) or pressed.has("Right") or ok)-int(tap(0) or pressed.has("Left"))
+        if direction and selected in visible_rows and selected!=5: adjust_display(direction)
         return
     if back:
         if mode=="bind": go("settings")
@@ -308,23 +461,16 @@ func step():
             opt[selected]=base+posmod(opt[selected]-base+d,[3,8,8,11,2,11][selected])
             apply_settings()
         return
-    if mode=="settings" and selected in [10,11] and (ok or tap(0) or tap(1)):
-        opt[selected-4]=1-opt[selected-4]
+    if mode=="settings" and rows[selected]=="REDUCED FLASH" and (ok or tap(0) or tap(1) or pressed.has("Right") or pressed.has("Left")):
+        opt[6]=1-opt[6]
         apply_settings()
-        return
-    if mode=="settings" and selected in [12,13]:
-        var d=int(tap(1) or pressed.has("Right") or ok)-int(tap(0) or pressed.has("Left"))
-        if d:
-            if selected==12: opt[8]=posmod(opt[8]+d,RESOLUTIONS.size())
-            else: opt[9]=1-opt[9]
-            apply_settings()
         return
     if mode=="title" and selected==0 and unlocked>0 and (tap(0) or pressed.has("Left")):
         arcade=true
         tour_score=0
         secret_pending=false
         chapter_continues=0
-        load_stage(29)
+        load_stage(CAMPAIGN.back())
         go("intro")
         return
     if not ok: return
@@ -343,22 +489,25 @@ func step():
                 if secret_pending: go("secret_offer")
                 else: match_start()
             else:
-                load_stage(29)
+                load_stage(CAMPAIGN.back())
                 go("intro")
         "REMATCH": match_start()
         "STAGE SELECT":
             choosing_training=false
             go("select")
-            selected=23
-            load_stage(23)
+            selected=0
+            load_stage(CAMPAIGN[0])
         "TRAINING":
             arcade=false
             choosing_training=true
             go("select")
-            selected=23
-            load_stage(23)
+            selected=0
+            load_stage(CAMPAIGN[0])
         "MOVE LIST": go("moves")
         "OPTIONS": go("settings")
+        "DISPLAY":
+            go("display")
+            if automatic_window(): selected=3
         "CREDITS": go("credits")
         "HIGH SCORES": go("scores")
         "RESUME": go("fight")
@@ -378,6 +527,36 @@ func step():
 
 func paint():
     if mode in ["gift","intro","dance"]: story()
+    elif mode=="display":
+        backdrop(95)
+        rect(0,0,640,360,Color("090817e9"))
+        tag("DISPLAY",21)
+        var size_now=get_window().size
+        var res=RESOLUTIONS[opt[8]]
+        var values=["ON" if opt[7] else "OFF",RATIOS[ratio_index()],"%dX%d"%[res.x,res.y],"INTEGER" if opt[9] else "FIT","ON" if opt[10] else "AUTO",""]
+        if automatic_window(): values[0]="BROWSER" if OS.has_feature("web") else "NATIVE"
+        if opt[7] or automatic_window():
+            values[1]="AUTO"
+            values[2]="NATIVE"
+        for i in DISPLAY_ROWS.size():
+            var color=GOLD if selected==i else MILK
+            if (opt[7] and i in [1,2]) or (automatic_window() and i in [0,1,2]): color=Color("868aa4")
+            var y=67+i*29
+            say(DISPLAY_ROWS[i],125,y,2,color,0)
+            if i!=5:
+                var value=values[i]
+                if selected==i: value="< "+value+" >"
+                say(value,515,y,2,color,1)
+            elif selected==i: say(">",105,y,2,GOLD)
+        say("CURRENT   %dX%d"%[size_now.x,size_now.y],320,249,2,ICE)
+        var hint="WINDOW PRESETS FIT YOUR DESKTOP. THE ARENA STAYS 16:9."
+        if opt[7]: hint="FULLSCREEN USES YOUR MONITOR. SWITCH OFF TO CHOOSE A WINDOW SIZE."
+        if automatic_window(): hint="WINDOW SIZE IS MANAGED BY YOUR DEVICE OR BROWSER."
+        if selected==4: hint="AUTO SHOWS CONTROLS ON TOUCH DEVICES. ON SHOWS THEM EVERYWHERE."
+        if selected==3: hint="FIT USES THE MOST SPACE. INTEGER KEEPS PIXELS EVEN."
+        if opt[9] and (size_now.x<touch.size.x or size_now.y<touch.size.y): hint="USING FIT UNTIL THE WINDOW CAN SHOW ALL PIXELS."
+        say(hint,320,287,1,MILK)
+        say("LEFT / RIGHT TO CHANGE     ESC TO RETURN",320,330,1,ICE)
     elif mode=="select": stage_select()
     elif mode in ["fight","ko","round"]:
         arena()
@@ -394,8 +573,9 @@ func paint():
         title_art()
         rect(228,187,185,169,Color("0b081cdd"))
         if unlocked>0: say("LEFT / NEW RUN",123,337,1,GOLD)
-        for i in MENU.size():
-            var entry="CONTINUE %02d"%(unlocked+1) if i==0 and unlocked>0 else MENU[i]
+        var menus=title_options()
+        for i in menus.size():
+            var entry="CONTINUE %02d"%(CAMPAIGN.find(unlocked)+1) if i==0 and unlocked>0 else menus[i]
             say(("> " if selected==i else "")+entry,320,191+i*20,2,GOLD if i==selected else MILK)
     else:
         backdrop(95)
@@ -418,13 +598,8 @@ func paint():
             var active=selected==i and mode not in ["scores","credits","moves"]
             if mode=="settings" and i<6:
                 label+="   "+(["EASY","ARCADE","HARD"][opt[i]] if i==0 else str(opt[i]))
-            if mode=="settings" and i in [10,11]:
-                label+="   "+("ON" if opt[i-4] else "OFF")
-            if mode=="settings" and i==12:
-                var res=RESOLUTIONS[opt[8]]
-                label+="   "+str(res.x)+"X"+str(res.y)
-            if mode=="settings" and i==13:
-                label+="   "+("INTEGER" if opt[9] else "FIT")
+            if mode=="settings" and label=="REDUCED FLASH":
+                label+="   "+("ON" if opt[6] else "OFF")
             if mode=="bind":
                 label+="   "+("PRESS KEY" if active and bind else str(pad[i] if pad_mode else keys[i]))
             if label=="DUMMY": label+="  "+["IDLE","HIGH","LOW","CPU"][sim.dummy]

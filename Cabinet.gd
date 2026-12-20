@@ -30,6 +30,7 @@ var round_no=1
 var selected=0
 var paused_from=""
 var arena_id=7
+var fight_number=1
 var enemy_color=Color.WHITE
 var intro=""
 var outcome=""
@@ -139,29 +140,6 @@ func hud():
         say(["IDLE","HIGH GUARD","LOW GUARD","FIGHT"][sim.dummy],620,45,1,ICE,1)
 
 # A fluted chai glass. Draw at the collision centre and trail steam behind it.
-func tea_glass(x,y,direction):
-    for i in 3:
-        var dx=x-direction*(13+i*7)
-        var dy=y-3-i*3+round(sin(frame*0.25+i)*2)
-        rect(dx-4,dy,8,2,Color("fff4d5bd"))
-        rect(dx-2,dy+2,6,2,Color("eda750ca"))
-    for i in 2:
-        for j in 4:
-            rect(x-5+i*7+round(sin(frame*0.24+j+i)*2),y-13-j*2,2,3,MILK)
-    rect(x-11,y-11,22,6,INK)
-    rect(x-10,y-7,20,11,INK)
-    rect(x-9,y+4,18,6,INK)
-    rect(x-8,y+10,16,3,INK)
-    rect(x-9,y-9,18,3,MILK)
-    rect(x-8,y-6,16,9,Color("a3451c"))
-    rect(x-7,y+3,14,5,Color("833221"))
-    rect(x-6,y-6,11,10,Color("ec852d"))
-    rect(x-8,y-6,16,2,GOLD)
-    rect(x-6,y-4,2,9,MILK)
-    rect(x+4,y-3,2,8,Color("ffac43"))
-    rect(x-6,y+8,12,3,ICE)
-    rect(x-4,y+8,6,2,MILK)
-
 func arena():
     var shake=sim.freeze%3-1 if sim.freeze>4 and mode=="fight" and not reduced_flash else 0
     var offset=cam+shake
@@ -198,9 +176,7 @@ func arena():
     for s in sim.shots:
         var x=s.x-offset
         var y=316-s.y
-        if s.owner==1 and sim.stage==22:
-            tea_glass(x,y,sign(s.vx))
-        elif s.kind==26 and sim.stage==23:
+        if s.kind==26 and sim.stage==23:
             for j in 6:
                 var width=[7,10,10,8,6,3][j]
                 rect(x-width,y+j*3-9,width*2,3,HOT)
@@ -249,7 +225,7 @@ func portraits(victor=-1):
     backdrop(95)
     rect(0,0,640,360,Color("150c23bd"))
     if victor<0:
-        tag("SECRET CHALLENGER" if sim.stage==30 else "%02d / "%(sim.stage+1)+str("BOSS" if sim.stage%3==2 else "CHALLENGER"),14,2)
+        tag("SECRET CHALLENGER" if sim.stage==30 else "%02d / BOSS"%fight_number,14,2)
         sprite(0,0,129,340,1,2)
         sprite(1,0,511,340,-1,2)
         say("VS",320,141,8,HOT)

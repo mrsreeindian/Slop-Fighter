@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#100e21">
+  <title>Slop Fighter | Christmas Arcade</title>
+  <link rel="icon" type="image/png" href="icon.png">
+  
+  <style>
+    * { box-sizing:border-box }
+    html,body { width:100%;height:100%;margin:0;background:#090817;color:#fff4d4;font-family:system-ui,sans-serif;overflow:hidden }
+    body { display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
+    header { flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;height:42px;padding:0 16px;border-bottom:1px solid #352d48;background:#100e21 }
+    .toolbar { display:flex;align-items:center;gap:12px }
+    .toolbar a { color:#d6d1e2;font-size:12px;text-decoration:none }
+    .brand { font-weight:800;letter-spacing:.09em;font-size:14px;color:#ffcb43 }
+    button { font:inherit;font-weight:700;cursor:pointer;color:#fff4d4;border:1px solid #65546f;background:#23203b;border-radius:5px;padding:7px 12px }
+    button:focus-visible { outline:2px solid #67f2ee;outline-offset:2px }
+    #screen { flex:1;min-height:0;position:relative;overflow:hidden;background:#05050c }
+    #canvas { position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none;image-rendering:pixelated }
+    #gate { position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at center,#241832 0%,#090817 76%); }
+    #gate[hidden] { display:none }
+    .card { display:grid;gap:16px;justify-items:center;text-align:center;width:min(100%,500px) }
+    .cover { width:100%;max-height:42vh;object-fit:contain;image-rendering:auto }
+    h1 { margin:0;font-size:clamp(24px,5vw,42px);text-transform:uppercase;color:#ffcb43;letter-spacing:.08em }
+    p { margin:0;color:#d6d1e2;font-size:14px;line-height:1.5 }
+    #start { background:#ac2134;border:1px solid #fc697a;padding:12px 32px;min-width:180px;font-size:16px;letter-spacing:.06em }
+    #start:disabled { opacity:.55;cursor:wait }
+    progress { width:min(320px,100%);height:6px;accent-color:#ffcb43 }
+    .rotate { display:none }
+    @media (orientation:portrait) and (pointer:coarse) { .rotate { display:block;color:#67f2ee } }
+    @media (max-height:430px) { header { height:30px;padding:0 8px } header button { font-size:11px;padding:3px 8px } .cover { max-height:28vh } .card { gap:8px } #gate { padding:8px } }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="brand">SLOP FIGHTER</span>
+    <div class="toolbar"><a href="licenses/index.html" target="_blank" rel="noopener">Licenses</a><button id="fullscreen" hidden type="button">Fullscreen</button></div>
+  </header>
+  <main id="screen">
+    <canvas id="canvas" tabindex="0" aria-label="Slop Fighter game"></canvas>
+    <section id="gate" aria-label="Start game">
+      <div class="card">
+        <img class="cover" src="cover.png" alt="Slop Fighter Christmas arcade" onerror="this.hidden=true">
+        <button id="start" type="button">PLAY</button>
+        <p>Keyboard, controller or touch controls</p>
+        <p class="rotate">Rotate your phone for a larger arena.</p>
+        <progress id="progress" hidden></progress>
+        <p id="message" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+    <noscript>Enable JavaScript to play Slop Fighter.</noscript>
+  </main>
+  <script src="index.js"></script>
+  <script>
+    const canvas = document.getElementById("canvas");
+    const screenPanel = document.getElementById("screen");
+    const gate = document.getElementById("gate");
+    const start = document.getElementById("start");
+    const progress = document.getElementById("progress");
+    const message = document.getElementById("message");
+    const fullscreen = document.getElementById("fullscreen");
+    const config = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":12110820,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+    const engine = new Engine(config);
+    function resize() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const bounds = screenPanel.getBoundingClientRect();
+      const w = Math.max(1, Math.round(bounds.width * dpr));
+      const h = Math.max(1, Math.round(bounds.height * dpr));
+      if (canvas.width !== w) canvas.width = w;
+      if (canvas.height !== h) canvas.height = h;
+    }
+    new ResizeObserver(resize).observe(screenPanel);
+    resize();
+    if (document.fullscreenEnabled) {
+      fullscreen.hidden = false;
+      fullscreen.addEventListener("click", async () => {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await document.documentElement.requestFullscreen();
+        } catch (error) { console.warn("Fullscreen unavailable", error); }
+        canvas.focus({preventScroll:true});
+      });
+      document.addEventListener("fullscreenchange", () => {
+        fullscreen.textContent = document.fullscreenElement ? "Exit fullscreen" : "Fullscreen";
+        resize();
+      });
+    }
+    start.addEventListener("click", async () => {
+      start.disabled = true;
+      progress.hidden = false;
+      message.textContent = "Loading game...";
+      resize();
+      try {
+        await engine.startGame({
+          canvas, canvasResizePolicy: 0,
+          onProgress: (loaded, total) => {
+            if (total > 0) {
+              progress.max = total; progress.value = loaded;
+              message.textContent = "Loading " + Math.round(loaded / total * 100) + "%";
+            }
+          }
+        });
+        gate.hidden = true;
+        canvas.focus({preventScroll:true});
+      } catch (error) {
+        message.textContent = "Could not start. Use a WebGL 2 compatible browser or reload to try again.";
+        console.error(error);
+        progress.hidden = true;
+        start.textContent = "RELOAD";
+        start.disabled = false;
+        start.onclick = () => location.reload();
+      }
+    }, {once:true});
+  </script>
+</body>
+</html>
+

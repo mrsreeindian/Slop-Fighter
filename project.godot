@@ -1,6 +1,8 @@
 config_version=5
 [application]
 config/name="Slop Fighter Arcade"
+config/version="1.0.0"
+config/icon="res://art/icon.png"
 run/main_scene="res://Main.tscn"
 [display]
 window/size/viewport_width=640
@@ -9,6 +11,9 @@ window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="viewport"
 window/stretch/aspect="keep"
+window/handheld/orientation=0
+[input_devices]
+pointing/emulate_mouse_from_touch=false
 [physics]
 common/physics_ticks_per_second=60
 [rendering]
@@ -16,6 +21,7 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/canvas_textures/default_texture_filter=0
 textures/default_filters/use_nearest_mipmap_filter=false
+textures/vram_compression/import_etc2_astc=true
 shader_compiler/shader_cache/enabled=false
 [debug]
 file_logging/enable_file_logging=false

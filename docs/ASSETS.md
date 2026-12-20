@@ -11,8 +11,10 @@ Textures are loaded by Tour.gd. The fighter sprites are 1040 x 512 RGBA atlases:
 | Balayya Garu | art/balayya_garu.png | art/mahasabha.png |
 | Odiyan | art/odiyan.png | art/midnight_mana.png |
 | Sampoornesh Babu | art/sampoornesh_babu.png | art/christmas_cinema.png |
+| Rasheed Ikka | art/ikka.png | art/street.png |
+| Pe10 | art/pe10.png | art/bg9.png |
 | Govind Raj | art/govind_raj.png | art/midnight_club.png |
 
-Existing Sahur, Chayakada, Rasheed, Shadow and three Santa form atlases are retained.
+Festive Shadow uses art/shadow.png. The application icon is art/icon.png. Pe10 uses one atlas with phase-specific colors.
 
 The local `asset-source/` directory preserves editable, full-resolution boss sheets, extra combat poses, arena source panels, the eight original reference photos and earlier artwork for current fighters. This directory is ignored by Godot and excluded from distribution. To regenerate the new runtime art, run `python prepare_christmas_art.py` from the project root (requires Pillow). The released asset ZIP includes the ready-to-use runtime images, not the private user reference photos.

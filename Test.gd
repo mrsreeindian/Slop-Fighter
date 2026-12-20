@@ -129,19 +129,18 @@ func run():
     check(game.mode=="pause","pause")
     game.pressed=[]
     game.go("select")
-    game.selected=23
+    game.selected=0
+    game.pressed=["Left"]
+    game.step()
+    check(game.stage==game.SELECTABLE.back(),"locked select wraps to final boss")
+    game.secret_unlocked=true
     game.pressed=["Right"]
     game.step()
-    check(game.stage==3,"stage page")
+    check(game.stage==30,"secret select slot")
     game.pressed=[]
-    for n in 30:
+    for n in game.CAMPAIGN:
         game.load_stage(n)
-        check((game.sheets[1].resource_path=="res://art/sahur.png")==(n==2),"Sahur exclusive to Match 3")
-        check((game.sheets[1].resource_path=="res://art/chaya.png")==(n==22),"Chayakada Guy exclusive to Match 23")
-        if n==22:
-            check(game.names[1]=="CHAYAKADA GUY" and game.super_name=="METRE CHAYA" and game.enemy_color==Color.WHITE,"tea vendor presentation")
-        if n==23:
-            check(game.names[1]=="RASHEED IKKA" and game.sheets[1].resource_path=="res://art/ikka.png" and game.super_name=="UNLIMITED POROTTA WORKS","Ikka restored after tea shop")
+        check(game.names[1]==game.ROSTER[n],"boss name "+str(n))
         check(game.sheets[1]!=null and game.street!=null,"resources "+str(n))
     for pair in [[5,"selmon_bhai"],[8,"barroz_pappa"],[11,"vijay_na"],[14,"putturumees"],[17,"balayya_garu"],[20,"odiyan"],[26,"sampoornesh_babu"],[30,"govind_raj"]]:
         game.load_stage(pair[0])
@@ -164,15 +163,18 @@ func run():
     check(d.begin(d.cpu,d.SLAM),"slam startup")
     for i in 18: d.advance(d.cpu)
     check(d.shots.size()==1 and d.shots[0].y==20,"ground shockwave")
+    game.load_stage(29)
+    check(game.names[1]=="Pe10" and game.sheets[1].resource_path=="res://art/pe10.png","Pe10 finale")
+    check(29 not in game.SELECTABLE and game.CAMPAIGN.back()==29,"Arcade exclusive finale")
     d.stage=29
     d.reset()
     d.cpu.hp=0
     d.tick(0,0,false,0,0)
-    check(d.form==1 and d.cpu.hp==1000 and d.winner==-1,"Santa phase two")
+    check(d.form==1 and d.cpu.hp==1000 and d.winner==-1,"Pe10 phase two")
     d.transform_time=0
     d.cpu.hp=0
     d.tick(0,0,false,0,0)
-    check(d.form==2 and d.cpu.hp==1000 and d.winner==-1,"Santa phase three")
+    check(d.form==2 and d.cpu.hp==1000 and d.winner==-1,"Pe10 phase three")
     game.arcade=true
     game.stage=23
     game.secret_pending=true
@@ -189,7 +191,100 @@ func run():
     game.go("win")
     game.age=185
     game.step()
-    check(game.stage==24 and game.mode=="versus","secret campaign return")
+    check(game.stage==26 and game.mode=="versus","secret campaign return")
+    game.opt=game.OPT.duplicate()
+    game.go("settings")
+    game.selected=game.SETTINGS.find("DISPLAY")
+    game.pressed=["Enter"]
+    game.step()
+    check(game.mode=="display","open display settings")
+    game.pressed=["Down"]
+    game.step()
+    game.pressed=["Right"]
+    game.step()
+    check(game.RESOLUTIONS[game.opt[8]]==Vector2i(1280,800),"change aspect ratio")
+    game.selected=2
+    game.step()
+    check(game.RESOLUTIONS[game.opt[8]]==Vector2i(1600,1000),"cycle within 16:10")
+    game.selected=3
+    game.step()
+    var saved=ConfigFile.new()
+    check(saved.load(game.profile)==OK and saved.get_value("keys","settings").slice(7,10)==[0,17,1],"save display settings")
+    game.selected=0
+    game.step()
+    game.pressed=["Down"]
+    game.step()
+    check(game.opt[7]==1 and game.selected==3,"skip native fullscreen size")
+    game.pressed=["Escape"]
+    game.step()
+    check(game.mode=="settings" and game.SETTINGS[game.selected]=="DISPLAY","back to display row")
+    game.selected=game.SETTINGS.find("DEFAULTS")
+    game.pressed=["Enter"]
+    game.step()
+    check(game.opt==game.OPT,"restore display defaults")
+    game.arcade=false
+    game.pressed=[]
+    game.stage=game.BALAYYA_STAGE
+    game.match_start()
+    game.wins=[0,1]
+    game.sim.winner=1
+    game.go("ko")
+    game.age=121
+    game.step()
+    check(game.mode=="round" and game.victory_frames==0 and not game.victory_audio.playing,"Balayya round win is silent")
+    game.wins=[0,2]
+    game.sim.winner=1
+    game.go("ko")
+    game.age=121
+    game.step()
+    check(game.mode=="win" and game.results==1 and game.victory_audio.playing,"Balayya match victory plays clip")
+    check(game.victory_frames>=800,"full victory recording")
+    check(is_equal_approx(game.victory_audio.volume_db,linear_to_db(game.opt[5]*0.1)),"victory respects volume")
+    game.age=185
+    game.step()
+    check(game.mode=="win","victory stays until the clip finishes")
+    game.age=game.victory_frames-1
+    game.step()
+    check(game.mode=="continue" and not game.victory_audio.playing,"clip ends before continue")
+    game.go("win")
+    game.pressed=["Enter"]
+    game.step()
+    check(game.mode=="continue" and not game.victory_audio.playing,"skip stops victory audio")
+    game.opt[5]=0
+    game.go("win")
+    check(game.victory_frames==0 and not game.victory_audio.playing,"muted victory")
+    game.opt[5]=6
+    game.results=0
+    game.go("win")
+    check(game.victory_frames==0 and not game.victory_audio.playing,"player victory has no clip")
+    game.results=1
+    game.load_stage(5)
+    game.go("win")
+    check(game.victory_frames==0 and not game.victory_audio.playing,"other boss victory has no clip")
+    game.opt[10]=1
+    game.update_scale()
+    check(game.touch.enabled,"forced touch controls")
+    var tc=game.touch
+    tc.configure(false,Vector2i(1920,1080))
+    tc.configure(true,Vector2i(1600,900))
+    check(tc.size==Vector2i(640,480) and tc.offset==Vector2.ZERO,"bottom touch panel")
+    tc.update(0,Vector2(20,458),true)
+    tc.update(1,Vector2(399,389),true)
+    game.sync_touch()
+    check(game.down(0) and game.down(3) and game.down(4),"touch diagonal and simultaneous punch")
+    tc.update(0,Vector2.ZERO,false)
+    game.sync_touch()
+    check(not game.down(0) and not game.down(3) and game.down(4),"independent finger release")
+    tc.update(1,Vector2.ZERO,false)
+    tc.configure(true,Vector2i(2400,1080))
+    check(tc.size==Vector2i(880,360) and tc.offset==Vector2(120,0),"ultrawide side rails")
+    tc.update(2,Vector2(-95,250),true)
+    tc.update(3,Vector2(672,260),true)
+    game.sync_touch()
+    check(game.down(10) and game.down(12),"touch confirm and triple punch")
+    tc.fingers.clear()
+    game.sync_touch()
+    check(not game.down(10) and not game.down(12),"touch inputs clear")
     game.free()
     print(pass_count," checks passed")
     await create_timer(0.3).timeout

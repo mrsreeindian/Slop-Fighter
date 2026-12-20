@@ -22,17 +22,17 @@ func capture():
     game.set_physics_process(false)
     game.opt[5]=0
     await shot(game,"00_title")
-    for n in [2,5,8,11,14,17,20,22,23,26,29,30]:
+    for n in game.CAMPAIGN+[30]:
         game.stage=n
         game.match_start()
         game.go("fight")
         game.sim.cpu.x=game.sim.p.x+127
         game.cam=95
-        await shot(game,"%02d_%s"%[n+1,game.names[1].to_lower().replace(" ","_")])
+        await shot(game,"%02d_%s"%[game.ROSTER.keys().find(n)+1,game.names[1].to_lower().replace(" ","_")])
         if n==29:
             for phase in [1,2]:
                 game.sim.form=phase
                 game.form_change()
-                await shot(game,"30_santa_phase_"+str(phase+1))
+                await shot(game,"09_pe10_phase_"+str(phase+1))
     game.free()
     quit()

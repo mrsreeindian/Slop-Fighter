@@ -8,3 +8,5 @@
 *.pck binary
 *.mp4 binary
 *.jpg binary
+*.mp3 binary
+*.wasm binary

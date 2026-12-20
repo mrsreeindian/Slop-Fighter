@@ -2,13 +2,17 @@
 
 Godot 4.5.1, Windows x64, Compatibility renderer.
 
-- Test.gd: 195 checks passed.
-- CampaignTest.gd (Easy, accepting secret encounter): 30 regular matches, secret encounter, 3 Santa forms, credits reached; Govind Raj unlocked.
-- CampaignTest.gd (Arcade): 30 regular matches, 3 Santa forms, credits reached.
-- ScreenshotTest.gd: 15 rendered scenes, including all major opponents and Santa forms.
+- Test.gd: 148 checks passed.
+- CampaignTest.gd (Easy, accepting secret encounter): 9 campaign matches, secret encounter, 3 Pe10 phases, credits reached; Govind Raj unlocked.
+- CampaignTest.gd (Arcade): 9 campaign matches, 3 Pe10 phases, credits reached.
+- Balayya Garu victory audio: match-only playback, volume, mute, automatic end, skip, and isolation from other victories verified.
+- ScreenshotTest.gd: 13 rendered scenes, including all major opponents and Pe10 phases.
 
 The campaign test supplies ordinary held and tapped game inputs. Retries are permitted. These tests are not a substitute for a human playtest or physical gamepad testing.
 
-The staged release was imported, exported to a main PCK, rendered using the packaged PCK and launched directly with the paired executable. Both smoke tests exited successfully.
+The Windows executable started and exited successfully with the updated pack in a headless smoke test.
 
-After project cleanup, a fresh Godot import, all 195 automated checks, a complete Easy campaign including the secret encounter, and a launch of the newly exported standalone pack passed. The sixteen regenerated Christmas textures were verified byte-for-byte against the original runtime assets.
+- Touch controls: multi-finger, diagonal, independent release, special input and layout reflow tests. Windows rendering and synthetic touch hit targets verified at 1280x720, 1440x640 and 540x920.
+- Web: local HTTP preview loaded the exported WebAssembly game, navigated to Stage Select, opened a match, and used Display settings and clickable on-screen controls. Browser console returned no errors.
+- Android: signed debug APK exported; APK signature schemes v2 and v3 verified. ARM64 and ARM32, minSdk 24, targetSdk 35. No physical Android playtest yet.
+- Linux: x86-64 standalone executable exported. The user ran the headless startup smoke test from their own WSL terminal and reported exit code 0. Graphical gameplay and physical controller testing on Linux remain outstanding.

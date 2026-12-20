@@ -26,7 +26,7 @@ func play():
             var d=g.sim
             if g.stage!=stage:
                 stage=g.stage
-                print("TRIAL ",stage+1," ",g.names[1])
+                print("TRIAL ","SECRET" if stage==30 else g.CAMPAIGN.find(stage)+1," ",g.names[1])
             if g.stage==29: transitions[d.form]=true
             var dx=d.cpu.x-d.p.x
             if absf(dx)>73: keys.append("D" if dx>0 else "A")
@@ -52,8 +52,8 @@ func play():
             if key not in g.held: g.pressed.append(key)
         g.held=keys
         g.step()
-    print("WON ",champs.size()," / 30   retries ",retries,"   forms ",transitions.keys(),"   modes ",modes.keys()," end ",g.mode)
-    var success=champs.size()==30 and transitions.size()==3 and g.mode=="credits"
+    print("WON ",champs.size()," / ",g.CAMPAIGN.size(),"   retries ",retries,"   forms ",transitions.keys(),"   modes ",modes.keys()," end ",g.mode)
+    var success=champs.size()==g.CAMPAIGN.size() and transitions.size()==3 and g.mode=="credits"
     if OS.get_cmdline_user_args().has("secret"):
         success=success and g.secret_unlocked
         print("SECRET BOSS UNLOCKED ",g.secret_unlocked)

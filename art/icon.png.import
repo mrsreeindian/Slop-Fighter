@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bimiwvhu0sdf8"
-path="res://.godot/imported/chaya.png-07326436cc656462a40214cf6e619c12.ctex"
+uid="uid://g2kn3aq78t8q"
+path="res://.godot/imported/icon.png-c3d958876317c5b9ff9d73fef1b6123f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/chaya.png"
-dest_files=["res://.godot/imported/chaya.png-07326436cc656462a40214cf6e619c12.ctex"]
+source_file="res://art/icon.png"
+dest_files=["res://.godot/imported/icon.png-c3d958876317c5b9ff9d73fef1b6123f.ctex"]
 
 [params]
 

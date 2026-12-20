@@ -26,3 +26,9 @@ screenshots/
 SlopFighter-*.png
 SlopFighter-*.png.import
 InspectSettings.gd
+
+# Android installer and local export credentials.
+*.apk
+.godot/export_credentials.cfg
+# Deployable browser pack is part of the static Vercel site.
+!web/*.pck
