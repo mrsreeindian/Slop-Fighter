@@ -28,11 +28,35 @@ func capture():
         game.go("fight")
         game.sim.cpu.x=game.sim.p.x+127
         game.cam=95
+        game.sim.elapsed=90
         await shot(game,"%02d_%s"%[game.ROSTER.keys().find(n)+1,game.names[1].to_lower().replace(" ","_")])
+        if n==3:
+            game.results=0
+            game.go("win")
+            await shot(game,"01_dev_ji_defeat")
+        if n==23:
+            game.go("versus")
+            await shot(game,"08_ikka_entrance")
+            game.go("fight")
+            game.sim.projectile(game.sim.cpu,game.sim.BOLT,66,4.7,80)
+            game.sim.shots[-1].x-=75
+            game.sim.projectile(game.sim.cpu,game.sim.BARRAGE,95,5.6,42)
+            game.sim.shots[-1].x-=140
+            game.sim.projectile(game.sim.cpu,game.sim.RIZZ,50,4.7,90)
+            game.sim.shots[-1].x-=195
+            await shot(game,"08_ikka_food_barrage")
+            game.sim.shots.clear()
+            game.sim.cinematic=28
+            game.sim.director=1
+            await shot(game,"08_ikka_super")
+            game.sim.cinematic=0
+            game.results=1
+            game.go("win")
+            await shot(game,"08_ikka_victory")
         if n==29:
             for phase in [1,2]:
                 game.sim.form=phase
                 game.form_change()
-                await shot(game,"09_pe10_phase_"+str(phase+1))
+                await shot(game,"11_pe10_phase_"+str(phase+1))
     game.free()
     quit()

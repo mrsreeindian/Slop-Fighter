@@ -38,3 +38,4 @@ InspectSettings.gd
 *.jks
 *.p12
 keystore-password.txt
+*.deb

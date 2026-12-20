@@ -74,6 +74,29 @@ def make_atlas(name):
     atlas.save(ART/(name+".png"),optimize=True)
     print(name, "20 poses", atlas.size)
 
+def make_grid_atlas(name):
+    """Pack a generated 5x4 complete pose sheet into the shared runtime grid."""
+    source = SHEETS / (name + "_sheet.png")
+    if not source.is_file():
+        return
+    frames = cut_grid(Image.open(source).convert("RGBA"), 5, 4)
+    scale = 114 / frames[0].height
+    atlas = Image.new("RGBA", (1040, 512))
+    for i, pose in enumerate(frames):
+        factor = min(scale, 190 / pose.width, 124 / pose.height)
+        pose = pose.resize((max(1, round(pose.width * factor)),
+                            max(1, round(pose.height * factor))), Image.Resampling.NEAREST)
+        anchor = pose.width // 2
+        if i not in [7, 9, 13, 17, 18]:
+            bottom = pose.getchannel("A").crop((0, int(pose.height * .7), pose.width, pose.height)).getbbox()
+            if bottom:
+                anchor = (bottom[0] + bottom[2]) // 2
+        x = max(0, min(208 - pose.width, 94 - anchor))
+        atlas.alpha_composite(pose, (i % 5 * 208 + x, i // 5 * 128 + 126 - pose.height))
+    atlas.save(ART / (name + ".png"), optimize=True)
+    print(name, "20 poses", atlas.size)
+
+
 ARENAS=[
     ("dance_castle","dance_mahal","christmas_castle"),
     ("warrior_junction","warrior_arena","christmas_junction"),
@@ -96,3 +119,5 @@ if __name__=="__main__":
     make_arenas()
     for name in NAMES:
         make_atlas(name)
+    for name in ["dev_ji", "rizz_khan"]:
+        make_grid_atlas(name)

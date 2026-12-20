@@ -73,6 +73,10 @@ func run():
     game.step()
     game.pressed=[]
     check(game.mode=="versus","start")
+    check(game.stage==3 and game.names[1]=="Dev Ji","Dev Ji first fight")
+    check(game.intro=="Ath eppo parayan kazhiyila" and game.BANTER[3][0]==game.intro,"Dev Ji tagline")
+    check(game.INTROS[28]=="Ammayi!! fish fry" and game.BANTER[28][0]==game.INTROS[28],"Rizz Khan tagline")
+    check(game.reply=="#DEVJIKKOPPAM" and game.chars.has("#"),"Dev Ji defeat text and hashtag glyph")
     for i in 310: game.step()
     check(game.mode=="fight","announcements")
     for i in 2:
@@ -81,6 +85,8 @@ func run():
         check(game.mode=="ko","KO")
         for j in 220: game.step()
     check(game.mode=="win" and game.wins==[2,0],"best of 3")
+    check(game.results==0 and game.reply=="#DEVJIKKOPPAM","Dev Ji defeat message")
+    check(game.CAMPAIGN[-2]==28 and game.ROSTER[28]=="Rizz Khan","Rizz Khan penultimate")
     for i in 5:
         seed(91+i)
         d.reset()
@@ -142,11 +148,59 @@ func run():
         game.load_stage(n)
         check(game.names[1]==game.ROSTER[n],"boss name "+str(n))
         check(game.sheets[1]!=null and game.street!=null,"resources "+str(n))
-    for pair in [[5,"selmon_bhai"],[8,"barroz_pappa"],[11,"vijay_na"],[14,"putturumees"],[17,"balayya_garu"],[20,"odiyan"],[26,"sampoornesh_babu"],[30,"govind_raj"]]:
+    game.sim.training=false
+    game.mode="fight"
+    game.sim.cinematic=0
+    game.sim.transform_time=0
+    for n in game.CAMPAIGN+[30]:
+        game.load_stage(n)
+        game.sim.elapsed=90
+        var boss_banter=game.match_banter()
+        check(boss_banter.size()==2 and boss_banter[0]==game.ROSTER[n],"boss banter "+str(n))
+        game.sim.elapsed=450
+        var shadow_banter=game.match_banter()
+        check(shadow_banter.size()==2 and shadow_banter[0]==game.names[0],"Shadow response "+str(n))
+        game.sim.elapsed=280
+        check(game.match_banter().is_empty(),"banter expires "+str(n))
+    game.sim.training=true
+    game.sim.elapsed=90
+    check(game.match_banter().is_empty(),"no training banter")
+    game.sim.training=false
+    for pair in [[3,"dev_ji"],[28,"rizz_khan"],[5,"selmon_bhai"],[8,"barroz_pappa"],[11,"vijay_na"],[14,"putturumees"],[17,"balayya_garu"],[20,"odiyan"],[26,"sampoornesh_babu"],[30,"govind_raj"]]:
         game.load_stage(pair[0])
         check(game.sheets[1].resource_path=="res://art/"+pair[1]+".png","new boss art "+pair[1])
         check(game.sheets[1].get_size()==Vector2(1040,512),"runtime atlas "+pair[1])
         check(game.street!=null,"arena "+pair[1])
+    # Rasheed's food moves retain their original frame data and blockability.
+    d.stage=23
+    for pair in [[d.BOLT,"porotta"],[d.BARRAGE,"beef"],[d.RIZZ,"combo"]]:
+        d.reset()
+        check(d.begin(d.cpu,pair[0]),"Ikka move startup "+pair[1])
+        for i in d.DATA[pair[0]][0]: d.advance(d.cpu)
+        check(d.shots.size()==1 and d.shots[0].food==pair[1],"Ikka food projectile "+pair[1])
+        check(d.shots[0].power==d.DATA[pair[0]][3],"unchanged projectile power "+pair[1])
+    d.reset()
+    d.cpu.meter=100
+    check(d.begin(d.cpu,d.SUPER),"Ikka feast super startup")
+    for i in d.DATA[d.SUPER][0]+d.DATA[d.SUPER][1]: d.advance(d.cpu)
+    check(d.shots.size()==7,"Ikka feast seven shots")
+    check(d.shots.map(func(s): return s.food)==["porotta","beef","porotta","beef","porotta","beef","porotta"],"alternating food volley")
+    d.reset()
+    d.projectile(d.p,d.BOLT,67,4.7,80)
+    check(d.shots[0].food.is_empty(),"player projectile unaffected")
+    d.reset()
+    d.cpu.move=d.COUNTER
+    d.cpu.age=3
+    d.impact(d.p,d.cpu,d.LP,38)
+    check(d.p.hp<1000 and "ikka_clang" in d.sounds and d.fx[0][4],"Ikka porotta counter")
+    d.stage=28
+    d.reset()
+    d.projectile(d.cpu,d.RIZZ,67,4.7,90)
+    check(d.shots[0].food.is_empty() and "love" in d.sounds,"other boss projectile unaffected")
+    game.load_stage(23)
+    check(game.super_name=="UNLIMITED POROTTA AND BEEF" and game.STAGES[23].contains("POROTTA"),"Ikka themed super and stage")
+    for cue in ["ikka_flip","ikka_clang","ikka_sizzle","ikka_griddle"]:
+        check(ResourceLoader.exists("res://audio/"+cue+".wav"),"Ikka audio "+cue)
     d.stage=20
     d.reset()
     d.cpu.meter=100

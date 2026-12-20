@@ -4,7 +4,7 @@ const MILK=Color("fff4d4")
 const HOT=Color("fc394e")
 const GOLD=Color("ffcb43")
 const ICE=Color("67f2ee")
-const ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-./!?+':<>"
+const ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-./!?+':<>#"
 const FONT=[
 "0e11111f111111","1e11111e11111e","0f10101010100f","1e11111111111e","1f10101e10101f","1f10101e101010",
 "0f10101711110f","1111111f111111","1f04040404041f","0702020212120c","11121418141211","1010101010101f",
@@ -13,7 +13,7 @@ const FONT=[
 "11110a04040404","1f01020408101f","0e11131519110e","040c040404040e","1e01010e10101f","1e01010e01011e",
 "02060a121f0202","1f10101e01011e","0e10101e11110e","1f010204080808","0e11110e11110e","0e11110f01010e",
 "0000001f000000","00000000000606","01010204081010","04040404040004","0e110102040004","0004041f040400",
-"04040800000000","00040000000400","02040810080402","08040201020408"]
+"04040800000000","00040000000400","02040810080402","08040201020408","0a0a1f0a1f0a0a"]
 var chars={}
 var sheets=[preload("res://art/shadow.png"),preload("res://art/ikka.png")]
 var discs=[preload("res://art/shadow_shot.png"),preload("res://art/ikka_shot.png")]
@@ -77,11 +77,75 @@ func sprite(side,idx,x,y,dir,k=1,tint=Color.WHITE):
     region(sheets[side],-94,-126,208,128,Rect2(idx%5*208,idx/5*128,208,128),tint)
     draw_set_transform(Vector2.ZERO)
 
+# Pixel food props are drawn in the same 640x360 coordinate system as the fight.
+func porotta(x,y,scale=1.0,flip=1.0):
+    region(discs[1],x-20*scale,y-9*scale*flip,40*scale,19*scale*flip,Rect2(2,4,40,19))
+
+func beef_fry(x,y,k=1.0):
+    # Dark fried edges, roasted highlights, curry leaves.
+    for i in 5:
+        var u=x+[-12,1,10,-6,7][i]*k
+        var v=y+[-4,-7,2,6,8][i]*k
+        rect(u-6*k,v-4*k,12*k,9*k,Color("391a1b"))
+        rect(u-4*k,v-3*k,9*k,7*k,Color("80401f"))
+        rect(u-4*k,v-3*k,6*k,2*k,Color("cf8640"))
+        rect(u+3*k,v,3*k,3*k,Color("57291c"))
+        if i%2==0: rect(u-2*k,v+2*k,4*k,2*k,Color("7da34d"))
+
+func serving_plate(x,y,k=1.0):
+    rect(x-25*k,y+8*k,50*k,5*k,Color("343349"))
+    rect(x-29*k,y+4*k,58*k,6*k,Color("a7b2b0"))
+    rect(x-24*k,y+1*k,48*k,6*k,Color("e1e3c8"))
+    porotta(x-10*k,y-3*k,k*0.83)
+    beef_fry(x+13*k,y-4*k,k*0.76)
+
+func food_steam(x,y,phase,k=1.0):
+    for j in 3:
+        var h=posmod(phase+j*11,32)
+        var u=x+(j-1)*9*k+sin(h*0.33)*4*k
+        rect(u,y-h*k,2*k,4*k,Color(1,0.9,0.72,(1.0-h/32.0)*0.43))
+
+func ikka_shop(shift):
+    var x=420-shift*0.73-24
+    rect(x-120,132,240,37,Color("301616"))
+    rect(x-118,134,236,33,Color("6e2420"))
+    rect(x-116,136,232,29,Color("3b201b"))
+    say("IKKA'S THATTUKADA",x,140,2,GOLD)
+    say("POROTTA / BEEF FRY",x,157,1,MILK)
+    for i in [-1,1]:
+        var counter=x+i*176
+        rect(counter-35,238,70,5,Color("c6934c"))
+        rect(counter-32,243,64,23,Color("402322"))
+        rect(counter-27,246,54,13,Color("5d3021"))
+        if i<0:
+            for n in 3: porotta(counter,233-n*5,1.15)
+        else:
+            rect(counter-26,231,52,7,Color("45434b"))
+            beef_fry(counter,224,1.25)
+            food_steam(counter,224,frame/2)
+        say("POROTTA" if i<0 else "BEEF FRY",counter,249,1,GOLD)
+
+func food_projectile(s,x,y):
+    if s.food=="porotta":
+        porotta(x,y,1.15,0.65+0.35*absf(cos(s.time*0.22)))
+        for i in 3:
+            rect(x-sign(s.vx)*(24+7*i),y+i-2,5,2,Color("ffcb4388"))
+    elif s.food=="beef":
+        beef_fry(x,y,1.1)
+        for i in 3:
+            rect(x-sign(s.vx)*(20+i*6),y-2-i*3,3,3,Color("d7965288"))
+        food_steam(x,y,s.time)
+    else:
+        serving_plate(x,y)
+        food_steam(x,y-8,s.time)
+
 func backdrop(scroll):
     var shift=round(scroll)
     # Shop wall, kerb, and rain-slick street travel at different speeds.
     region(street,0,0,640,286,Rect2(shift*0.73+24,15,640,286))
     region(street,0,286,640,74,Rect2(shift,301,640,74))
+    if sim.stage==23 and mode in ["versus","round","fight","ko","win","continue","result","pause"]:
+        ikka_shop(shift)
     for j in (23 if arena_id==7 else 0):
         var x=235+24*j-shift*0.73-24
         if (frame/17+j)%4==0:
@@ -119,7 +183,7 @@ func hud():
         var width=roundi(f.meter*1.76)
         rect(a+(176-width if side else 0),334,width,12,ICE if width<176 else GOLD)
         for j in 4: rect(a+35+j*35,334,1,12,INK)
-        say("AURA" if f.meter<100 else "MAX",a+88,336,1,MILK)
+        say(("FEAST" if side==1 and sim.stage==23 else "AURA") if f.meter<100 else "MAX",a+88,336,1,MILK)
         if f.combo>=2: say(str(f.combo)+" HIT",596 if side else 44,66,2,GOLD,side)
         if f.stance>0: say("MASS MODE",x+side*262,59,1,GOLD,side)
     rect(289,3,62,46,INK)
@@ -139,7 +203,7 @@ func hud():
         say("DMG %03d   COMBO %03d"%sim.stats,320,337,1)
         say(["IDLE","HIGH GUARD","LOW GUARD","FIGHT"][sim.dummy],620,45,1,ICE,1)
 
-# A fluted chai glass. Draw at the collision centre and trail steam behind it.
+# Stage-specific attack and food effects share the normal combat renderer.
 func arena():
     var shake=sim.freeze%3-1 if sim.freeze>4 and mode=="fight" and not reduced_flash else 0
     var offset=cam+shake
@@ -147,7 +211,10 @@ func arena():
     var move_labels=sim.BOSS.MOVE_NAMES.get(sim.stage,{})
     if move_labels.has(sim.cpu.move) and sim.cpu.age<24:
         var label=move_labels[sim.cpu.move]
-        say(label,616,67,1,GOLD,1)
+        if sim.stage==23:
+            rect(207,331,226,18,INK)
+            say(label,320,336,1,GOLD)
+        else: say(label,616,67,1,GOLD,1)
     if sim.cinematic>0: rect(0,0,640,360,Color("180c3277") if reduced_flash else Color("180c32c9"))
     if sim.form==2: rect(0,0,640,360,Color("6f103855"))
     for f in [sim.cpu,sim.p]:
@@ -173,15 +240,16 @@ func arena():
         if f.move==sim.MIRAGE:
             sprite(f.side,idx,x+46*f.face,y,f.face,1,Color("a0a4ff77"))
         sprite(f.side,idx,x,y,f.face,1,Color("ffb3b3") if f.hit>3 else Color.WHITE)
+        if sim.stage==23 and f.side==1 and f.move in [sim.BOLT,sim.BARRAGE,sim.RIZZ,sim.COUNTER,sim.SUPER] and f.age<sim.DATA[f.move][0]:
+            var px=x+f.face*43
+            if f.move in [sim.BOLT,sim.COUNTER]: porotta(px,y-76,0.8)
+            elif f.move==sim.BARRAGE: beef_fry(px,y-76,0.8)
+            else: serving_plate(px,y-76,0.8)
     for s in sim.shots:
         var x=s.x-offset
         var y=316-s.y
-        if s.kind==26 and sim.stage==23:
-            for j in 6:
-                var width=[7,10,10,8,6,3][j]
-                rect(x-width,y+j*3-9,width*2,3,HOT)
-            rect(x-2,y-9,4,3,INK)
-            rect(x-6,y-6,3,3,MILK)
+        if not s.get("food","").is_empty():
+            food_projectile(s,x,y)
         elif s.kind==sim.SLAM:
             for j in range(5):
                 var h=6+int(abs(sin((s.time+j)*0.4))*14)
@@ -191,10 +259,9 @@ func arena():
             draw_arc(Vector2(x,y),17,0,TAU,12,ICE,2)
         else:
             draw_set_transform(Vector2(round(x),round(y)),0,Vector2(sign(s.vx),1))
-            var food=s.owner==1 and sim.stage==23
             var hue=Color("d97b51") if s.kind==25 else Color.WHITE
-            if not food and s.owner==1: hue=Color.from_hsv(arena_id*0.1,0.65,1.0)
-            draw_texture(discs[1 if food else 0],Vector2(-23,-20),hue)
+            if s.owner==1: hue=Color.from_hsv(arena_id*0.1,0.65,1.0)
+            draw_texture(discs[0],Vector2(-23,-20),hue)
             draw_set_transform(Vector2.ZERO)
     for spark in sim.fx:
         for i in 12:
@@ -202,7 +269,11 @@ func arena():
             var center=Vector2(spark[0]-offset,316-spark[1])
             var radius=33-spark[2]*3
             draw_line(center+v*radius,center+v*(radius+spark[2]*(2+i%2)),ICE if spark[3] else (GOLD if i%2 else MILK),3)
+            if spark.size()>4 and spark[4] and not spark[3]:
+                var crumb=center+v*(radius+15)
+                rect(crumb.x,crumb.y,4,3,Color("a45b27") if i%2 else GOLD)
     hud()
+    if mode=="fight": draw_banter()
     if mode=="round":
         if age<58: tag("ROUND "+str(round_no),125,4)
         else: tag("FIGHT!",122,5,HOT)
@@ -219,7 +290,30 @@ func arena():
             var p=posmod(i*93+sim.cinematic*17,760)-120
             rect(p,118+9*i,70+i*2,2,Color("ffd96088"))
         sprite(sim.director,2,300,333,1 if sim.director==0 else -1,1.8)
+        if sim.stage==23 and sim.director==1:
+            for i in 6:
+                var theta=i*TAU/6+sim.cinematic*0.055
+                var p=Vector2(320,220)+Vector2(cos(theta)*172,sin(theta)*72)
+                if i%2==0: porotta(p.x,p.y,1.2)
+                else: beef_fry(p.x,p.y,1.2)
+            serving_plate(320,267,1.25)
         tag(super_name if sim.director else "INFINITE CHRISTMAS",88,3)
+
+func match_banter():
+    return []
+
+func draw_banter():
+    var lines=match_banter()
+    if lines.is_empty(): return
+    var speaker=str(lines[0])
+    var line=str(lines[1])
+    var scale=2 if line.length()<47 else 1
+    var width=maxi(speaker.length()*6,line.length()*6*scale)+24
+    var left=floori((640-width)/2.0)
+    rect(left,79,width,40,Color("100e21ed"))
+    rect(left,79,width,2,ICE if speaker==names[0] else HOT)
+    say(speaker,320,86,1,ICE if speaker==names[0] else GOLD)
+    say(line,320,99,scale,MILK)
 
 func portraits(victor=-1):
     backdrop(95)
@@ -234,6 +328,16 @@ func portraits(victor=-1):
     else:
         sprite(victor,19,320,317+age/6%2*2,1,2)
         tag(names[victor]+" WINS",25,3)
+    if sim.stage==23:
+        if victor<0:
+            serving_plate(320,243,1.6)
+            food_steam(320,231,age/2,1.4)
+            say("CHRISTMAS COMBO",320,273,1,GOLD)
+        else:
+            for u in [112,528]:
+                serving_plate(u,270,1.45)
+                food_steam(u,260,age/2)
+            say("SOLD OUT" if victor==0 else "FULL PLATE / FULL POWER",320,282,1,GOLD)
     rect(0,301,640,59,INK)
     var line=intro if victor<0 else (outcome if victor else reply)
     say(line,320,311,2 if line.length()<52 else 1,GOLD)

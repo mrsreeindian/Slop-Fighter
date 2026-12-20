@@ -82,7 +82,7 @@ func fighter(side,meter):
     return {"side":side,"x":305.0+220*side,"y":0.0,"face":1-2*side,"vx":0.0,"vy":0.0,"walk":0,"low":false,"guard":false,"hp":1000,"meter":meter,"move":-1,"age":0,"touch":false,"stun":0,"block":0,"floor_time":0,"safe":0,"combo":0,"ex":false,"counter":0,"hit":0,"jump_face":1,"stance":0}
 
 func reset(a=0,b=0):
-    tier=2 if stage==30 else stage%3
+    tier=2 if stage in [28,30] else stage%3
     form=0
     transform_time=0
     p=fighter(0,a)
@@ -260,9 +260,16 @@ func ai():
         if cmd>=0: begin(cpu,cmd,cpu.meter>=45 and cmd>=19 and cmd!=SUPER and roll<25)
     steer(cpu,cpu.face*plan,-1 if ai_low else 0,jump)
 
-func projectile(f,kind,h,speed,dmg):
-    shots.append({"owner":f.side,"kind":kind,"x":f.x+f.face*51,"y":h,"vx":f.face*speed,"power":dmg,"time":0})
-    sounds.append("parry" if kind!=RIZZ else "love")
+# Food is presentation metadata on the existing blockable projectiles.
+func projectile(f,kind,h,speed,dmg,food_override=""):
+    var food=""
+    if stage==23 and f.side==1:
+        food=food_override if not food_override.is_empty() else {BOLT:"porotta",BARRAGE:"beef",RIZZ:"combo",SUPER:"porotta"}.get(kind,"")
+    shots.append({"owner":f.side,"kind":kind,"x":f.x+f.face*51,"y":h,"vx":f.face*speed,"power":dmg,"time":0,"food":food})
+    if not food.is_empty():
+        sounds.append("ikka_sizzle" if food=="beef" else ("ikka_clang" if food=="combo" else "ikka_flip"))
+    else:
+        sounds.append("parry" if kind!=RIZZ else "love")
 
 func advance(f):
     for key in ["hit","safe","stun","block","counter","stance"]:
@@ -292,6 +299,9 @@ func advance(f):
                         projectile(f,SLAM,20,6.5,power)
                     elif style=="ghost":
                         projectile(f,MIRAGE,40+(t*13)%55,4.8,power)
+                    elif style=="feast":
+                        # Alternate porotta discs and beef fry at the same speed/damage as the existing super.
+                        projectile(f,id,32+(t*13)%73,6.1,power,"porotta" if (t/7)%2==0 else "beef")
                     else: projectile(f,id,32+(t*13)%73,6.1,power)
                 else:
                     f.touch=false
@@ -362,7 +372,7 @@ func impact(f,v,id,power):
     if v.move==COUNTER and v.age>=3 and v.age<=20 and id<18:
         v.move=-1
         v.safe=16
-        sounds.append("bell")
+        sounds.append("ikka_clang" if stage==23 and v.side==1 else "bell")
         impact(v,f,COUNTER,149)
         return
     var way=1 if v.x>=f.x else -1
@@ -399,7 +409,7 @@ func impact(f,v,id,power):
         stats=[dmg,stats[1]+dmg if v.combo>1 else dmg]
         if not training: score+=dmg*10
     if v.x<=44 or v.x>=786: f.vx=-way*3.1
-    fx.append([v.x-16*way,v.y+(36 if v.low else 72),10,blocked])
+    fx.append([v.x-16*way,v.y+(36 if v.low else 72),10,blocked,stage==23 and f.side==1 and id>=BOLT])
     freeze=4 if blocked else (9 if dmg>=90 else 6)
 
 func tick(dx,dy,jump,buttons,held):

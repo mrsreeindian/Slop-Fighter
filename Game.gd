@@ -278,12 +278,20 @@ func step():
     var period=[15,12,16,11,13,10,15,12,11,10,14][arena_id]
     if mode in ["title","versus","round","fight","win"] and victory_frames==0 and frame%period==0:
         var beat=frame/period
-        var index=(beat*(1+2*(arena_id%3)))%16
-        var note=[0,3,7,3,10,7,8,5,0,3,7,10,8,7,5,2][index]
-        sound("n"+str((note+5*arena_id)%12),0.31)
-        if beat%2==0: sound("kick" if beat%4==0 else "snare",0.54)
-        if beat%8==7: sound("bell",0.15)
-        if beat%4==0: sound("n"+str((arena_id*5+beat/4%3*3)%12),0.25)
+        if stage==23 and mode!="title":
+            # Ikka's original kitchen rhythm: metallic clangs and a griddle beat.
+            var melody=[0,0,3,5,7,5,3,0,7,7,10,7,5,3,2,0]
+            sound("n"+str(melody[beat%16]),0.28)
+            if beat%4 in [0,3]: sound("ikka_griddle",0.38)
+            if beat%4==2: sound("ikka_clang",0.20)
+            if beat%8==7: sound("ikka_sizzle",0.15)
+        else:
+            var index=(beat*(1+2*(arena_id%3)))%16
+            var note=[0,3,7,3,10,7,8,5,0,3,7,10,8,7,5,2][index]
+            sound("n"+str((note+5*arena_id)%12),0.31)
+            if beat%2==0: sound("kick" if beat%4==0 else "snare",0.54)
+            if beat%8==7: sound("bell",0.15)
+            if beat%4==0: sound("n"+str((arena_id*5+beat/4%3*3)%12),0.25)
     if mode=="select":
         if back:
             load_stage(23)
@@ -347,7 +355,7 @@ func step():
         cam=clampf(lerpf(cam,(sim.p.x+sim.cpu.x)*0.5-320,0.2),0,190)
         cam=clampf(cam,maxf(0,maxf(sim.p.x,sim.cpu.x)-589),minf(190,minf(sim.p.x,sim.cpu.x)-51) if minf(sim.p.x,sim.cpu.x)>51 else 0)
         for cue in sim.sounds:
-            sound(cue)
+            sound(cue,0.52 if cue.begins_with("ikka_") else 1.0)
             if cue in ["hit","heavy"] and opt[3]>0: rumble(opt[3]*0.09)
         sim.sounds.clear()
         if sim.winner>=0:
@@ -356,7 +364,7 @@ func step():
             go("ko")
         return
     if mode=="versus":
-        if age==1: sound("n"+str(arena_id))
+        if age==1: sound("ikka_clang" if stage==23 else "n"+str(arena_id))
         if age>204 or ok: go("round")
         return
     if mode=="round":
@@ -366,7 +374,7 @@ func step():
         return
     if mode=="ko":
         if age==1 and sim.clock>0: sound("ko")
-        if age==47 and sim.winner==1 and stage==23: sound("laugh")
+        if age==47 and sim.winner==1 and stage==23: sound("ikka_clang")
         if age>120 or (age>55 and ok):
             if wins.max()>=2:
                 results=wins.find(2)

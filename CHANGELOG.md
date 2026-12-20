@@ -1,5 +1,18 @@
 # Changelog
 
+## V1.1.0 - Christmas Arcade Update
+
+- Redesigned Vercel landing page with real Christmas key art, gameplay screenshots, responsive navigation, trailer player and browser game launcher.
+
+- Dev Ji introduces himself with “Ath eppo parayan kazhiyila”; Rizz Khan opens with “Ammayi!! fish fry”. Both lines also appear in match banter.
+
+- Rasheed Ikka runs a Christmas porotta-and-beef stall. Food projectiles, a seven-shot feast super, food-themed Malayalam banter, kitchen percussion, custom entrance and victory visuals. Existing combat timing and damage are preserved.
+
+- In-match trash-talk subtitles alternate between Festive Shadow and every boss in Malayalam, Tamil, Telugu and Hindi.
+
+- Dev Ji opens the campaign; defeating him displays `#DEVJIKKOPPAM`.
+- Rizz Khan is the penultimate boss, immediately before Pe10. Eleven regular matches; Govind Raj remains optional.
+
 ## v1.0.0 — Christmas Arcade
 
 The first public release of Slop Fighter, an independent Christmas-themed arcade fighter set in Kerala.

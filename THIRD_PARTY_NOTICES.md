@@ -12,6 +12,6 @@ Slop Fighter runs on Godot 4.5.1. Godot is distributed under the MIT license. Se
 
 ## Artwork and sound
 
-The game uses AI-assisted pixel art, including character designs based on supplied visual references. Its original music and effects were synthesized for the project. Balayya Garu’s victory sequence uses the user-supplied recording titled “Fun Nagar - Balayya babu vibe” (audio/balayya_victory.mp3). Rights in that recording remain with its respective holders and are outside the game code license. The trailer combines staged gameplay, an original score and English narration synthesized using Microsoft Ravi.
+The game uses AI-assisted pixel art, including character designs based on supplied visual references. Its original music and effects were synthesized for the project. Balayya Garu’s victory sequence uses the user-supplied recording titled “Fun Nagar - Balayya babu vibe” (audio/balayya_victory.mp3). Rights in that recording remain with its respective holders and are outside the game code license. The v1.1.0 trailer combines captured in-game fights, an original synthesized retro score, and English narration generated using Microsoft Christopher Neural text-to-speech.
 
 Slop Fighter is an independent parody. References to individuals, fictional characters, films or brands do not imply affiliation, sponsorship or endorsement. Rights in the underlying material and likenesses remain with their respective holders. The [asset terms](ASSETS-LICENSE.md) apply only to rights the creator can grant.

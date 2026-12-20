@@ -1,16 +1,18 @@
 # Slop Fighter · Christmas Arcade
 
-**One brain cell. Nine fights. One suspiciously well-wrapped present.**
+**One brain cell. Eleven fights. One suspiciously well-wrapped present.**
 
-**[Get Slop Fighter v1.0.0](https://github.com/mrsreeindian/Slop-Fighter/releases/tag/v1.0.0)** · Windows · Linux · Android · Web
+**[Get the previous Slop Fighter v1.0.0 installers](https://github.com/mrsreeindian/Slop-Fighter/releases/tag/v1.0.0)** · Windows · Linux · Android · Web
 
-## Original trailer (earlier roster)
+## Official Trailer
 
-https://github.com/user-attachments/assets/2a50d5e9-3f32-43cd-aaca-6c68b1d433fc
+[![Watch the Slop Fighter v1.1.0 trailer](docs/trailer-cover.png)](docs/trailer-optimized.mp4)
+
+[Watch the trailer](docs/trailer-optimized.mp4) · [Full-quality video](docs/Slop-Fighter-Trailer.mp4) · 43 seconds · English narration and optional captions
 
 It’s Christmas Eve in Kerala. Pe10 asked AI for maximum aura. It ate every brain cell on Earth except one.
 
-You’re **Festive Shadow**. To get that last brain cell back, you’ll have to fight your way through nine arenas and survive a dinner invitation from Rasheed Ikka. Pe10 promises a golden present if you make it all the way. You’ve already accepted the terms without reading them.
+You’re **Festive Shadow**. To get that last brain cell back, you’ll have to fight your way through eleven matches and survive a dinner invitation from Rasheed Ikka. Pe10 promises a golden present if you make it all the way. You’ve already accepted the terms without reading them.
 
 ## Play your first round
 
@@ -46,24 +48,30 @@ On Android and Web, the device or browser controls the available resolution. On 
 
 Your campaign progress is saved locally on each device. Browser saves depend on your browser keeping site storage.
 
+## Trash talk
+
+Every fighter trades short, non-blocking trash-talk subtitles during each match. Vijay na speaks Tamil; Balayya Garu and Sampoornesh Babu speak Telugu; Selmon Bhai speaks Hindi; Festive Shadow and the remaining bosses speak Malayalam. The dialogue uses Romanized lettering to match the arcade font.
+
 ## The road to Pe10
 
 | Match | Opponent | What to watch for |
 |---|---|---|
-| 1 | Selmon Bhai | Keep guarding after the first hit of his rush. |
-| 2 | Barroz Pappa | He can slip behind you. Turn your guard around. |
-| 3 | Vijay na | His dash closes the gap fast. Give him room to miss. |
-| 4 | Putturumees | Wait out his counter before throwing a punch. |
-| 5 | Balayya Garu | His hits hurt more while Mass Mode is active. |
-| 6 | Odiyan | Watch for the glowing projectile when his double appears. |
-| 7 | Rasheed Ikka | He’ll offer porotta and beef. Then comes the barrage. |
-| 8 | Sampoornesh Babu | Watch the ground when he winds up for a stomp. |
-| 9 | Pe10 | Arcade finale only. Save some Aura for his three phases. |
+| 1 | Dev Ji | Watch for his quick rush and sweep. Win to see #DEVJIKKOPPAM. |
+| 2 | Selmon Bhai | Keep guarding after the first hit of his rush. |
+| 3 | Barroz Pappa | He can slip behind you. Turn your guard around. |
+| 4 | Vijay na | His dash closes the gap fast. Give him room to miss. |
+| 5 | Putturumees | Wait out his counter before throwing a punch. |
+| 6 | Balayya Garu | His hits hurt more while Mass Mode is active. |
+| 7 | Odiyan | Watch for the glowing projectile when his double appears. |
+| 8 | Rasheed Ikka | He’ll offer porotta and beef. Then comes the barrage. |
+| 9 | Sampoornesh Babu | Watch the ground when he winds up for a stomp. |
+| 10 | Rizz Khan | Stay out of reach of his charm barrage and Rizz Rush. |
+| 11 | Pe10 | Arcade finale only. Save some Aura for his three phases. |
 
 <details>
 <summary>How to find the secret challenger</summary>
 
-Win matches **5, 6 and 7** in Arcade without using a continue. Accept the invitation after beating Rasheed Ikka to face **Govind Raj** at the Midnight Club. Beat him for **69,420 bonus points** and a permanent spot in Stage Select.
+Win matches **6, 7 and 8** in Arcade without using a continue. Accept the invitation after beating Rasheed Ikka to face **Govind Raj** at the Midnight Club. Beat him for **69,420 bonus points** and a permanent spot in Stage Select.
 
 </details>
 

@@ -4,6 +4,8 @@ Textures are loaded by Tour.gd. The fighter sprites are 1040 x 512 RGBA atlases:
 
 | Boss | Atlas | Arena |
 |---|---|---|
+| Dev Ji | art/dev_ji.png | art/christmas_junction.png |
+| Rizz Khan | art/rizz_khan.png | art/warrior_arena.png |
 | Selmon Bhai | art/selmon_bhai.png | art/dance_mahal.png |
 | Barroz Pappa | art/barroz_pappa.png | art/christmas_castle.png |
 | Vijay na | art/vijay_na.png | art/warrior_arena.png |
@@ -17,4 +19,6 @@ Textures are loaded by Tour.gd. The fighter sprites are 1040 x 512 RGBA atlases:
 
 Festive Shadow uses art/shadow.png. The application icon is art/icon.png. Pe10 uses one atlas with phase-specific colors.
 
-The local `asset-source/` directory preserves editable, full-resolution boss sheets, extra combat poses, arena source panels, the eight original reference photos and earlier artwork for current fighters. This directory is ignored by Godot and excluded from distribution. To regenerate the new runtime art, run `python prepare_christmas_art.py` from the project root (requires Pillow). The released asset ZIP includes the ready-to-use runtime images, not the private user reference photos.
+The local `asset-source/` directory preserves editable, full-resolution boss sheets, extra combat poses, arena source panels, the supplied reference photos and earlier artwork for current fighters. This directory is ignored by Godot and excluded from distribution. To regenerate the new runtime art, run `python prepare_christmas_art.py` from the project root (requires Pillow). The released asset ZIP includes the ready-to-use runtime images, not the private user reference photos.
+
+Rasheed Ikka uses the existing porotta-disc artwork and original procedural pixel-art beef fry, serving plates, griddle signage and steam. Four original kitchen sound effects are reproducible with `python make_ikka_audio.py`.

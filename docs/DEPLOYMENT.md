@@ -13,7 +13,7 @@ The `web/` directory at the repository root is a complete prebuilt Godot Web exp
 
 No API keys, server code, Node dependencies, or serverless functions are required. The included recording and reference-based artwork may have third-party rights; review distribution rights before making the site public.
 
-To update the web game, re-export into `web/index.html` and commit the generated files together. Keep `cover.png` and the licenses directory. Test locally by serving over HTTP, not by opening the HTML file directly:
+To update the web game, re-export into `web/index.html` and commit the generated files together. Keep `cover.webp`, the `media/` directory (game screenshots, icon and trailer), and the licenses directory. The page HTML is generated from `web_shell.html`; landing changes must be preserved there for future exports. Test locally by serving over HTTP, not by opening the HTML file directly:
 
 ```sh
 python -m http.server 8080 --directory web
