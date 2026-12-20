@@ -349,6 +349,22 @@ func run():
     tc.fingers.clear()
     game.sync_touch()
     check(not game.down(10) and not game.down(12),"touch inputs clear")
+    # Browser lobby mode routes use the same game transitions as native menus.
+    game.unlocked=0
+    check(game.start_mode("arcade") and game.mode=="intro" and game.arcade,"lobby arcade new campaign")
+    game.unlocked=8
+    game.mark=1234
+    game.secret_pending=false
+    check(game.start_mode("arcade") and game.mode=="versus" and game.stage==8 and game.tour_score==1234,"lobby arcade resumes")
+    check(game.start_mode("stage-select") and game.mode=="select" and not game.choosing_training and not game.arcade,"lobby stage select")
+    game.pressed=["Enter"]
+    game.step()
+    check(game.mode=="versus" and not game.sim.training and game.unlocked==8,"lobby stage select normal fight preserves progress")
+    check(game.start_mode("training") and game.mode=="select" and game.choosing_training,"lobby training selection")
+    game.pressed=["Enter"]
+    game.step()
+    check(game.mode=="fight" and game.sim.training and game.unlocked==8,"lobby training fight preserves progress")
+    check(not game.start_mode("unknown"),"lobby rejects unknown mode")
     game.free()
     print(pass_count," checks passed")
     await create_timer(0.3).timeout

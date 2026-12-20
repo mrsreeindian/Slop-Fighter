@@ -60,11 +60,12 @@
     .ready::before{content:"";width:7px;height:7px;border-radius:50%;background:#85dba3}
     .launch-main{padding:18px 20px 20px;display:flex;flex-direction:column;gap:14px;flex:1}
     .mode-list{display:grid;gap:8px}
-    .mode-item{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:11px;padding:11px 12px;background:#241d2c;border:1px solid #443448;border-left:3px solid #795060;border-radius:3px;min-width:0}
-    .mode-item:first-child{border-left-color:var(--gold);background:#392731;border-color:#775338;border-left-color:var(--gold)}
+    .mode-item{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:11px;padding:11px 12px;background:#241d2c;border:1px solid #443448;border-left:3px solid #795060;border-radius:3px;min-width:0;width:100%;text-align:left;cursor:pointer;color:var(--cream);transition:background .15s,border-color .15s}
+    .mode-item:hover{background:#342634;border-color:#916278}
+    .mode-item[aria-pressed="true"]{border-left-color:var(--gold);background:#392731;border-color:#775338;border-left-color:var(--gold)}
     .mode-mark{width:40px;height:40px;display:grid;place-items:center;background:#17131f;border:1px solid #573e50;border-radius:4px;color:var(--gold);font-size:22px;font-weight:1000}
-    .mode-item h3{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.075em;margin:0 0 3px}
-    .mode-item p{font-size:12px;color:var(--muted);margin:0;line-height:1.35}
+    .mode-item .mode-title{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.075em;margin:0 0 3px;display:block}
+    .mode-item .mode-description{font-size:12px;color:var(--muted);margin:0;line-height:1.35;display:block}
     .launch-bottom{margin-top:auto}
     .play-button{width:100%;min-height:64px;font-size:22px;font-style:italic;font-weight:1000;letter-spacing:.03em}
     .launch-note{font-size:11px;text-align:center;color:var(--muted);margin:10px 0 0}
@@ -123,7 +124,7 @@
     .rotate{display:none}
     @media (orientation:portrait) and (pointer:coarse){.rotate{display:block;color:var(--gold)!important}}
     @media(max-width:1000px){.header-inner{gap:15px;padding:0 18px}.desktop-nav a{min-width:68px;padding:0 8px;font-size:11px}.header-version{display:none}.lobby{width:calc(100% - 36px)}.stage{min-height:430px}.stage-content{padding:20px}.lobby-grid{grid-template-columns:minmax(0,1.5fr) minmax(265px,1fr)}.launch-main,.launch-header{padding:15px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.tile img{width:62px;height:42px}.tile{padding:10px;gap:9px}}
-    @media(max-width:720px){.header-inner{flex-wrap:wrap;gap:0;padding:9px 14px 0;min-height:0}.brand img{width:36px;height:36px}.wordmark{font-size:18px}.header-actions{margin-left:auto}.header-actions .button{font-size:11px}.desktop-nav{order:3;width:100%;margin-top:8px;min-height:39px;gap:0;justify-content:space-between}.desktop-nav a{flex:1;min-width:0;padding:0 4px;font-size:10px}.lobby{width:calc(100% - 24px);padding:15px 0;justify-content:flex-start}.lobby-grid{grid-template-columns:1fr;gap:10px}.stage{min-height:280px;aspect-ratio:1.4}.stage-content{padding:16px}.stage-art{object-position:center 42%}h1{font-size:clamp(45px,11vw,70px);margin-bottom:10px}.stage-bottom p{font-size:13px}.season{font-size:9px}.launch-main{gap:10px}.launch-header{padding:13px}.mode-item{padding:7px 9px;grid-template-columns:32px 1fr;gap:8px}.mode-mark{width:30px;height:30px;font-size:17px}.mode-item h3{font-size:12px}.mode-item p{font-size:11px}.play-button{min-height:53px;font-size:19px}.lobby-strip{grid-template-columns:1fr;gap:8px;margin-top:10px}.tile{min-height:61px}.tile img{width:76px;height:44px}.section-panel{padding:14px}.section-heading h2{font-size:22px}.section-heading{gap:8px}.cards{gap:8px}.fighter-info{padding:9px}.guide-grid,.download-grid{grid-template-columns:1fr}.footer{padding:13px}.playing .header-inner{flex-wrap:nowrap;min-height:45px;padding:6px 10px;gap:7px}.playing .wordmark{font-size:15px}.playing .brand img{width:28px;height:28px}.game-actions .button{padding:5px 7px;font-size:11px;min-height:30px}}
+    @media(max-width:720px){.header-inner{flex-wrap:wrap;gap:0;padding:9px 14px 0;min-height:0}.brand img{width:36px;height:36px}.wordmark{font-size:18px}.header-actions{margin-left:auto}.header-actions .button{font-size:11px}.desktop-nav{order:3;width:100%;margin-top:8px;min-height:39px;gap:0;justify-content:space-between}.desktop-nav a{flex:1;min-width:0;padding:0 4px;font-size:10px}.lobby{width:calc(100% - 24px);padding:15px 0;justify-content:flex-start}.lobby-grid{grid-template-columns:1fr;gap:10px}.stage{min-height:280px;aspect-ratio:1.4}.stage-content{padding:16px}.stage-art{object-position:center 42%}h1{font-size:clamp(45px,11vw,70px);margin-bottom:10px}.stage-bottom p{font-size:13px}.season{font-size:9px}.launch-main{gap:10px}.launch-header{padding:13px}.mode-item{padding:7px 9px;grid-template-columns:32px 1fr;gap:8px}.mode-mark{width:30px;height:30px;font-size:17px}.mode-item .mode-title{font-size:12px}.mode-item .mode-description{font-size:11px}.play-button{min-height:53px;font-size:19px}.lobby-strip{grid-template-columns:1fr;gap:8px;margin-top:10px}.tile{min-height:61px}.tile img{width:76px;height:44px}.section-panel{padding:14px}.section-heading h2{font-size:22px}.section-heading{gap:8px}.cards{gap:8px}.fighter-info{padding:9px}.guide-grid,.download-grid{grid-template-columns:1fr}.footer{padding:13px}.playing .header-inner{flex-wrap:nowrap;min-height:45px;padding:6px 10px;gap:7px}.playing .wordmark{font-size:15px}.playing .brand img{width:28px;height:28px}.game-actions .button{padding:5px 7px;font-size:11px;min-height:30px}}
     @media(max-height:440px) and (orientation:landscape){.playing .header-inner{min-height:32px}.playing .brand img{width:23px;height:23px}.game-actions .button{min-height:27px;padding:4px 9px}.loading img{width:48px;height:48px;margin-bottom:7px}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>
@@ -153,12 +154,12 @@
         <aside class="launch" aria-label="Play Slop Fighter">
           <div class="launch-header"><h2>Game lobby</h2><span class="ready">Single-player</span></div>
           <div class="launch-main">
-            <div class="mode-list" aria-label="Modes available inside the game">
-              <div class="mode-item"><span class="mode-mark" aria-hidden="true">✦</span><div><h3>Arcade</h3><p>Eleven boss fights. One final boss.</p></div></div>
-              <div class="mode-item"><span class="mode-mark" aria-hidden="true">↔</span><div><h3>Stage Select</h3><p>Challenge your favourite boss.</p></div></div>
-              <div class="mode-item"><span class="mode-mark" aria-hidden="true">+</span><div><h3>Training</h3><p>Master combos and special moves.</p></div></div>
+            <div class="mode-list" role="group" aria-label="Choose game mode">
+              <button class="mode-item" type="button" data-mode="arcade" aria-pressed="true"><span class="mode-mark" aria-hidden="true">✦</span><span><span class="mode-title">Arcade</span><span class="mode-description">Eleven boss fights. One final boss.</span></span></button>
+              <button class="mode-item" type="button" data-mode="stage-select" aria-pressed="false"><span class="mode-mark" aria-hidden="true">↔</span><span><span class="mode-title">Stage Select</span><span class="mode-description">Challenge your favourite boss.</span></span></button>
+              <button class="mode-item" type="button" data-mode="training" aria-pressed="false"><span class="mode-mark" aria-hidden="true">+</span><span><span class="mode-title">Training</span><span class="mode-description">Master combos and special moves.</span></span></button>
             </div>
-            <div class="launch-bottom"><button class="button primary play-button" data-start type="button">▶ &nbsp; Play now</button><p class="launch-note">Free · No account required · Local saves</p></div>
+            <div class="launch-bottom"><button class="button primary play-button" data-start type="button">▶ &nbsp; <span id="play-label">Play Arcade</span></button><p class="launch-note">Free · No account required · Local saves</p></div>
           </div>
         </aside>
       </div>
@@ -229,6 +230,18 @@
     const fullscreen=document.getElementById("fullscreen");
     const config=$GODOT_CONFIG;
     let launchState="idle";
+    const modeLabels={"arcade":"Play Arcade","stage-select":"Select Stage","training":"Start Training"};
+    let selectedMode="arcade";
+    function selectMode(mode){
+      if(!Object.hasOwn(modeLabels,mode)||launchState!=="idle")return;
+      selectedMode=mode;
+      document.querySelectorAll("[data-mode]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.mode===mode)));
+      document.getElementById("play-label").textContent=modeLabels[mode];
+      try{sessionStorage.setItem("slop-lobby-mode",mode)}catch(error){}
+    }
+    document.querySelectorAll("[data-mode]").forEach(button=>button.addEventListener("click",()=>selectMode(button.dataset.mode)));
+    try{selectMode(sessionStorage.getItem("slop-lobby-mode")||"arcade")}catch(error){}
+
     function resize() {
       if (screenPanel.hidden) return;
       const dpr=Math.min(devicePixelRatio||1,2);
@@ -272,9 +285,13 @@
       window.scrollTo(0,0);
       resize();
       try {
-        const engine=new Engine(config);
-        await engine.startGame({
+        // Keep the PCK's local virtual path stable, but version its URL so an
+        // updated HTML lobby never launches a stale cached game pack.
+        window.slopLobbyMode=selectedMode;
+        const packUrl="index.pck?lobby="+config.fileSizes["index.pck"];
+        const engine=new Engine({...config,
           canvas,canvasResizePolicy:0,
+          fileSizes:{...config.fileSizes,[packUrl]:config.fileSizes["index.pck"]},
           onProgress:(loaded,total)=>{
             if(total>0){
               progress.max=total;progress.value=loaded;
@@ -283,6 +300,8 @@
             }
           }
         });
+        await Promise.all([engine.init(config.executable),engine.preloadFile(packUrl,"index.pck")]);
+        await engine.start({args:["--main-pack","index.pck","--","--lobby-mode="+selectedMode]});
         launchState="running";gate.hidden=true;
         canvas.focus({preventScroll:true});
       } catch(error) {

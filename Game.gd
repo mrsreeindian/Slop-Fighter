@@ -170,6 +170,41 @@ func boot():
     apply_settings()
     sim.reset()
     load_stage(23)
+    # The web lobby passes an explicit mode as a Godot user argument.
+    # Native launches without the argument keep the normal title screen.
+    var launch_choice=""
+    for arg in OS.get_cmdline_user_args():
+        if arg.begins_with("--lobby-mode="):
+            launch_choice=arg.trim_prefix("--lobby-mode=")
+            break
+    if OS.has_feature("web") and launch_choice.is_empty():
+        var browser_choice=JavaScriptBridge.eval("typeof window.slopLobbyMode === 'string' ? window.slopLobbyMode : ''",true)
+        if browser_choice is String: launch_choice=browser_choice
+    if not launch_choice.is_empty() and start_mode(launch_choice):
+        print("Lobby mode: ",launch_choice)
+
+func start_mode(choice:String) -> bool:
+    if choice=="arcade":
+        arcade=true
+        choosing_training=false
+        tour_score=0
+        if unlocked>0:
+            tour_score=mark
+            stage=unlocked
+            if secret_pending: go("secret_offer")
+            else: match_start()
+        else:
+            load_stage(CAMPAIGN.back())
+            go("intro")
+        return true
+    if choice in ["stage-select","training"]:
+        arcade=false
+        choosing_training=choice=="training"
+        go("select")
+        selected=0
+        load_stage(CAMPAIGN[0])
+        return true
+    return false
 
 func apply_settings():
     sim.difficulty=opt[0]
@@ -502,29 +537,10 @@ func step():
         return
     if mode in ["title","pause"]: return_to=mode
     match rows[selected]:
-        "ARCADE":
-            arcade=true
-            tour_score=0
-            if unlocked>0:
-                tour_score=mark
-                stage=unlocked
-                if secret_pending: go("secret_offer")
-                else: match_start()
-            else:
-                load_stage(CAMPAIGN.back())
-                go("intro")
+        "ARCADE": start_mode("arcade")
         "REMATCH": match_start()
-        "STAGE SELECT":
-            choosing_training=false
-            go("select")
-            selected=0
-            load_stage(CAMPAIGN[0])
-        "TRAINING":
-            arcade=false
-            choosing_training=true
-            go("select")
-            selected=0
-            load_stage(CAMPAIGN[0])
+        "STAGE SELECT": start_mode("stage-select")
+        "TRAINING": start_mode("training")
         "MOVE LIST": go("moves")
         "OPTIONS": go("settings")
         "DISPLAY":
@@ -579,7 +595,7 @@ func paint():
         if opt[9] and (size_now.x<touch.size.x or size_now.y<touch.size.y): hint="USING FIT UNTIL THE WINDOW CAN SHOW ALL PIXELS."
         say(hint,320,287,1,MILK)
         say("LEFT / RIGHT TO CHANGE     ESC TO RETURN",320,330,1,ICE)
-    elif mode=="select": stage_select()
+    elif mode=="select": stage_select(choosing_training)
     elif mode in ["fight","ko","round"]:
         arena()
     elif mode=="versus": portraits()

@@ -105,10 +105,10 @@ func story():
     say(line,320,311,2)
     say("SLOP FIGHTER   /   CHRISTMAS EVE",320,341,1,GOLD)
 
-func stage_select():
+func stage_select(training=false):
     backdrop(95)
     fill_view(Color("080916c7"))
-    tag("STAGE SELECT",22)
+    tag("TRAINING / SELECT BOSS" if training else "STAGE SELECT",22)
     sprite(1,0,487,298,-1,1.75,enemy_color)
     var fights=SELECTABLE.duplicate()
     if secret_unlocked: fights.append(30)
@@ -116,4 +116,4 @@ func stage_select():
         var number="??" if fights[i]==30 else "%02d"%(i+1)
         say(number+"  "+ROSTER[fights[i]],34,66+i*24,2,GOLD if selected==i else MILK,0)
     say(STAGES[fights[selected]],478,315,1,ICE)
-    say("LEFT / RIGHT   SELECT      START   FIGHT",320,339,1)
+    say("LEFT / RIGHT   SELECT      START   TRAIN" if training else "LEFT / RIGHT   SELECT      START   FIGHT",320,339,1)
