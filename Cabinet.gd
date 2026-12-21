@@ -208,6 +208,29 @@ func backdrop(scroll):
         if arena_id in [0,9]: rect(x,y,1+i%2,1+i%2,Color("ffeacaab"))
         elif i%3==frame/26%3: rect(x,80+fposmod(y,160),1,1,Color("ffca5577"))
 
+func gift_hud():
+    if sim.training or not sim.gifts_on or sim.cinematic>0 or sim.transform_time>0: return
+    var y=hud_bounds.position.y+60
+    if sim.charm>=0:
+        var status=["","","SHIELD -80","ECHO +55","BLOCK TO RETURN"][sim.charm]
+        say(status,hud_bounds.position.x+20,hud_bounds.end.y-40,1,ICE,0)
+    if sim.gift_time<=0 and sim.note_time<=0: return
+    var text=sim.gift_note
+    var tint=GOLD
+    if sim.gift_time>0:
+        text="%s > %s   OR   %s > %s"%[sim.TASKS[sim.offer[0]],sim.GIFTS[sim.rewards[0]],sim.TASKS[sim.offer[1]],sim.GIFTS[sim.rewards[1]]]
+        if sim.gift_time<=90: tint=HOT
+    var width=maxi(154,text.length()*6+30)
+    var x=320-width/2
+    rect(x,y,width,17,INK)
+    rect(x+5,y+6,11,8,HOT)
+    rect(x+4,y+4,13,3,HOT)
+    rect(x+9,y+3,3,11,GOLD)
+    rect(x+6,y+2,3,2,GOLD)
+    rect(x+12,y+2,3,2,GOLD)
+    say(text,328,y+4,1,MILK)
+    rect(x,y+15,width*(float(sim.gift_time)/sim.OFFER_TIME if sim.gift_time>0 else 1.0),2,tint)
+
 func hud():
     var left=hud_bounds.position.x
     var right=hud_bounds.end.x
@@ -327,7 +350,9 @@ func arena():
                 var crumb=center+v*(radius+15)
                 rect(crumb.x,crumb.y,4,3,Color("a45b27") if i%2 else GOLD)
     hud()
-    if mode=="fight": draw_banter()
+    if mode=="fight":
+        draw_banter()
+        gift_hud()
     if mode=="round":
         if age<58: tag("ROUND "+str(round_no),125,4)
         else: tag("FIGHT!",122,5,HOT)
@@ -395,7 +420,10 @@ func portraits(victor=-1):
     rect(0,301,640,59,INK)
     var line=intro if victor<0 else (outcome if victor else reply)
     say(line,320,311,2 if line.length()<52 else 1,GOLD)
-    say("PRESS START",320,338,1)
+    if victor<0 and sim.gifts_on:
+        say("SECRET SANTA / LAND ONE SHOWN MOVE TO CLAIM ITS GIFT",320,335,1,ICE)
+        say("PRESS START",320,347,1)
+    else: say("PRESS START",320,338,1)
 
 func title_art():
     backdrop(80+sin(frame*0.012)*65)

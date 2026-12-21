@@ -3,8 +3,8 @@ const ACTIONS=["LEFT","RIGHT","JUMP","CROUCH","LP","MP","HP","LK","MK","HK","STA
 const KEYS=["A","D","W","S","J","K","L","U","I","O","Enter","Escape","Q","E"]
 const PAD=["P14","P15","P12","P13","P2","P3","P10","P0","P1","RT","P6","P4","P9","LT"]
 const MENU=["ARCADE","STAGE SELECT","TRAINING","MOVE LIST","OPTIONS","HIGH SCORES","CREDITS","EXIT"]
-const SETTINGS=["DIFFICULTY","STICK ZONE","TRIGGER","RUMBLE","INPUT LOG","VOLUME","KEYBOARD","GAMEPAD","DISPLAY","REDUCED FLASH","DEFAULTS","BACK"]
-const OPT=[1,3,4,6,0,6,0,0,0,0,0]
+const SETTINGS=["DIFFICULTY","STICK ZONE","TRIGGER","RUMBLE","INPUT LOG","VOLUME","KEYBOARD","GAMEPAD","DISPLAY","REDUCED FLASH","SECRET SANTA","DEFAULTS","BACK"]
+const OPT=[1,3,4,6,0,6,0,0,0,0,0,1]
 # Preset indices are stored in existing profiles. Append new sizes only.
 const RESOLUTIONS=[
     Vector2i(1280,720),Vector2i(640,480),Vector2i(800,600),Vector2i(1024,768),
@@ -128,7 +128,7 @@ func _notification(what):
         if "Escape" not in pressed: pressed.append("Escape")
 
 var applied_display=Vector3i(-1,-1,-1)
-const GUIDE=["A D  WALK / HOLD AWAY TO GUARD","W  JUMP   S  CROUCH / LOW BLOCK","J K L  PUNCH    U I O  KICK","LP + LK  THROW","DOWN DF F + P  FROSTBOLT","F DOWN DF + P  UPPERCUT","DOWN DB B + K  FESTIVE SWEEP","HOLD B THEN F + P  SILENT NIGHT","TWO P OR K  EX SPECIAL / 40","QCF QCF + P OR 3P  SUPER / 100"]
+const GUIDE=["A D  WALK / HOLD AWAY TO GUARD","W  JUMP   S  CROUCH / LOW BLOCK","J K L  PUNCH    U I O  KICK","LP + LK  THROW","DOWN DF F + P  FROSTBOLT","F DOWN DF + P  UPPERCUT","DOWN DB B + K  FESTIVE SWEEP","HOLD B THEN F + P  SILENT NIGHT","TWO P OR K  EX SPECIAL / 40","QCF QCF + P OR 3P  SUPER / 100","SANTA / LAND ONE MOVE TO CLAIM","SHIELD -80 HIT / ECHO +55 HIT","RETURN / BLOCK TO SEND 70 BACK"]
 var keys=KEYS.duplicate()
 var pad=PAD.duplicate()
 var opt=OPT.duplicate()
@@ -208,6 +208,9 @@ func start_mode(choice:String) -> bool:
 
 func apply_settings():
     sim.difficulty=opt[0]
+    if sim.gifts_on!=bool(opt[11]):
+        sim.gifts_on=bool(opt[11])
+        sim.reset_gifts()
     stick_zone=opt[1]*0.1
     trigger_zone=opt[2]*0.1
     show_log=bool(opt[4])
@@ -518,6 +521,10 @@ func step():
             opt[selected]=base+posmod(opt[selected]-base+d,[3,8,8,11,2,11][selected])
             apply_settings()
         return
+    if mode=="settings" and rows[selected]=="SECRET SANTA" and (ok or tap(0) or tap(1) or pressed.has("Right") or pressed.has("Left")):
+        opt[11]=1-opt[11]
+        apply_settings()
+        return
     if mode=="settings" and rows[selected]=="REDUCED FLASH" and (ok or tap(0) or tap(1) or pressed.has("Right") or pressed.has("Left")):
         opt[6]=1-opt[6]
         apply_settings()
@@ -640,7 +647,9 @@ func paint():
                 label+="   "+("ON" if opt[6] else "OFF")
             if mode=="bind":
                 label+="   "+("PRESS KEY" if active and bind else str(pad[i] if pad_mode else keys[i]))
+            if mode=="settings" and label=="SECRET SANTA":
+                label+="   "+("ON" if opt[11] else "OFF")
             if label=="DUMMY": label+="  "+["IDLE","HIGH","LOW","CPU"][sim.dummy]
-            say(("> " if active else "")+label,320,69+i*(18 if mode in ["bind","settings"] else 21),2,GOLD if active else MILK)
+            say(("> " if active else "")+label,320,69+i*(18 if mode in ["bind","settings","moves"] else 21),2,GOLD if active else MILK)
         if mode in ["settings","bind"]: say("PAD / "+device.left(48),320,331,1,ICE)
         else: say("ENTER / CONFIRM      ESC / RETURN",320,333,1,ICE)

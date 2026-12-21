@@ -35,6 +35,11 @@ func capture():
             game.go("win")
             await shot(game,"01_dev_ji_defeat")
         if n==23:
+            game.sim.deal()
+            game.sim.offer=[1,2]
+            game.sim.rewards=[1,4]
+            await shot(game,"secret_santa")
+            game.sim.reset_gifts()
             game.go("versus")
             await shot(game,"08_ikka_entrance")
             game.go("fight")

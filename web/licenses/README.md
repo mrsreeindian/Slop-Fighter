@@ -2,7 +2,7 @@
 
 **One brain cell. Eleven fights. One suspiciously well-wrapped present.**
 
-**[Get the previous Slop Fighter v1.0.0 installers](https://github.com/mrsreeindian/Slop-Fighter/releases/tag/v1.0.0)** · Windows · Linux · Android · Web
+**[Latest published installers](https://github.com/mrsreeindian/Slop-Fighter/releases/latest)** · Windows · Linux · Android · Web
 
 ## Official Trailer
 
@@ -13,6 +13,17 @@
 It’s Christmas Eve in Kerala. Pe10 asked AI for maximum aura. It ate every brain cell on Earth except one.
 
 You’re **Festive Shadow**. To get that last brain cell back, you’ll have to fight your way through eleven matches and survive a dinner invitation from Rasheed Ikka. Pe10 promises a golden present if you make it all the way. You’ve already accepted the terms without reading them.
+
+## V1.2.0 · Secret Santa
+
+Pe10 mixed up the deliveries. When a bell rings, look beneath the timer. **KICK > AURA   OR   BLOCK > RETURN** means you can land a kick for meter or block an attack to earn a counter. The first successful choice takes the parcel and earns 500 points. You have seven seconds of fighting time. Miss it and another delivery will arrive.
+
+- **Patch** restores up to 90 health. **Aura** adds up to 35 meter.
+- **Shield** absorbs up to 80 damage from the next clean hit. **Echo** adds 55 damage to your next clean hit. **Return** sends 70 damage back on your next block, leaving the boss at least 1 HP.
+- You can carry one charm at a time. A new charm replaces it. Health and Aura gifts leave it intact.
+- Punch, kick, heavy, light and jump prompts use normal attacks. For a low hit, crouch and kick. For a throw, press light punch and light kick together up close.
+
+Turn **Secret Santa** off in Options for classic matches. Training always runs without gifts.
 
 ## Play your first round
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## V1.2.0 - Secret Santa
+
+- Choose one of two timed rewards by fighting. Eight shuffled challenges, five gifts, and 500 points per delivery.
+- Switch to classic fights in Options. Training remains consistent.
+- Browser lobby launches Arcade, Stage Select or Training directly.
+
 ## V1.1.1 - Responsive Display Update
 
 - Responsive, edge-to-edge arena rendering and HUD for different display aspect ratios. Fighter proportions and combat physics remain unchanged; touch controls retain their dedicated space.

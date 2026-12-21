@@ -7,6 +7,7 @@ func play():
     g.profile="res://.campaign_test.cfg"
     root.add_child(g)
     g.set_physics_process(false)
+    g.sim.gift_rng.seed=120
     g.unlocked=0
     g.secret_unlocked=false
     g.secret_pending=false

@@ -365,6 +365,69 @@ func run():
     game.step()
     check(game.mode=="fight" and game.sim.training and game.unlocked==8,"lobby training fight preserves progress")
     check(not game.start_mode("unknown"),"lobby rejects unknown mode")
+    var santa=Duel.new()
+    santa.gift_rng.seed=120
+    santa.reset()
+    var seen=[]
+    for i in 8:
+        santa.deal()
+        check(not seen.has(santa.previous_pair),"unique deal "+str(i))
+        seen.append(santa.previous_pair)
+        check(santa.rewards[0]!=santa.rewards[1] and not santa.rewards.has(0),"different gifts and skip full HP")
+    santa.reset()
+    santa.training=true
+    for i in 600: santa.gift_tick()
+    check(santa.offer.is_empty(),"training stays gift-free")
+    santa.training=false
+    santa.gifts_on=false
+    for i in 600: santa.gift_tick()
+    check(santa.offer.is_empty(),"classic fights stay gift-free")
+    santa.gifts_on=true
+    santa.deal()
+    santa.freeze=2
+    santa.tick(0,0,false,0,0)
+    check(santa.gift_time==420,"hit pause freezes gift timer")
+    for i in 420: santa.gift_tick()
+    check(santa.offer.is_empty() and santa.score==0 and santa.p.hp==1000,"expiry has no penalty")
+    santa.reset()
+    santa.offer=[0,1]
+    santa.rewards=[2,1]
+    santa.gift_time=90
+    santa.cpu.guard=true
+    santa.impact(santa.p,santa.cpu,0,38)
+    check(santa.gift_time==90,"guarded punch cannot claim")
+    santa.cpu.guard=false
+    santa.cpu.block=0
+    santa.impact(santa.p,santa.cpu,0,38)
+    check(santa.charm==2 and santa.deliveries==1 and santa.score==880,"one shield and bonus")
+    santa.impact(santa.cpu,santa.p,0,38)
+    check(santa.p.hp==1000 and santa.charm==-1,"shield consumed once")
+    santa.reset()
+    santa.charm=3
+    santa.impact(santa.p,santa.cpu,0,38)
+    check(santa.cpu.hp==907 and santa.charm==-1,"echo damage")
+    santa.reset()
+    santa.p.guard=true
+    santa.offer=[2,1]
+    santa.rewards=[4,0]
+    santa.gift_time=120
+    santa.impact(santa.cpu,santa.p,0,38)
+    check(santa.charm==4 and santa.cpu.hp==1000,"return arms after block")
+    santa.cpu.hp=40
+    santa.impact(santa.cpu,santa.p,0,38)
+    check(santa.cpu.hp==1 and santa.charm==-1,"return cannot KO")
+    santa.reset()
+    santa.p.hp=970
+    santa.p.meter=90
+    santa.offer=[0,1]
+    santa.rewards=[1,0]
+    santa.claim(3,false)
+    check(santa.p.hp==1000 and santa.p.meter==90,"kick selects second gift and caps HP")
+    santa.offer=[0,1]
+    santa.claim(0,false)
+    check(santa.p.meter==100,"aura capped")
+    santa.reset()
+    check(santa.charm==-1 and santa.offer.is_empty() and santa.deliveries==0,"new round clears gifts")
     game.free()
     print(pass_count," checks passed")
     await create_timer(0.3).timeout

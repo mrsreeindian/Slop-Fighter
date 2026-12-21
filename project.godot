@@ -1,7 +1,7 @@
 config_version=5
 [application]
 config/name="Slop Fighter Arcade"
-config/version="1.1.1"
+config/version="1.2.0"
 config/icon="res://art/icon.png"
 run/main_scene="res://Main.tscn"
 [display]

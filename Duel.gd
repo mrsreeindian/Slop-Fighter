@@ -81,7 +81,105 @@ const PERSONALITY=[
 func fighter(side,meter):
     return {"side":side,"x":305.0+220*side,"y":0.0,"face":1-2*side,"vx":0.0,"vy":0.0,"walk":0,"low":false,"guard":false,"hp":1000,"meter":meter,"move":-1,"age":0,"touch":false,"stun":0,"block":0,"floor_time":0,"safe":0,"combo":0,"ex":false,"counter":0,"hit":0,"jump_face":1,"stance":0}
 
+# A private shuffle bag keeps deliveries independent of AI random rolls.
+const TASKS=["PUNCH","KICK","BLOCK","JUMP HIT","LOW HIT","HEAVY","LIGHT","THROW"]
+const PAIRS=[[0,1],[2,1],[3,4],[5,6],[2,0],[7,1],[3,2],[4,5]]
+const GIFTS=["PATCH","AURA","SHIELD","ECHO","RETURN"]
+const OFFER_TIME=420
+var gifts_on=true
+var gift_rng=RandomNumberGenerator.new()
+var bag=[]
+var previous_pair=-1
+var offer=[]
+var rewards=[]
+var gift_wait=0
+var gift_time=0
+var gift_note=""
+var note_time=0
+var charm=-1
+var deliveries=0
+
+func _init():
+    gift_rng.randomize()
+
+func reset_gifts():
+    offer.clear()
+    rewards.clear()
+    gift_wait=gift_rng.randi_range(130,205)
+    gift_time=0
+    note_time=0
+    gift_note=""
+    charm=-1
+    deliveries=0
+
+func deal():
+    if bag.is_empty():
+        bag=range(PAIRS.size())
+    var index=gift_rng.randi_range(0,bag.size()-1)
+    if bag.size()>1 and bag[index]==previous_pair: index=(index+1)%bag.size()
+    previous_pair=bag.pop_at(index)
+    offer=PAIRS[previous_pair].duplicate()
+    var pool=[0,1,2,3,4]
+    if p.hp==1000: pool.erase(0)
+    if p.meter>=100: pool.erase(1)
+    pool.erase(charm)
+    rewards.clear()
+    for i in 2:
+        rewards.append(pool.pop_at(gift_rng.randi_range(0,pool.size()-1)))
+    gift_time=OFFER_TIME
+    sounds.append("bell")
+
+func gift_tick():
+    if training or not gifts_on: return
+    if note_time>0: note_time-=1
+    if gift_time>0:
+        gift_time-=1
+        if gift_time==0:
+            offer.clear()
+            gift_wait=gift_rng.randi_range(150,240)
+    else:
+        gift_wait-=1
+        if gift_wait<=0: deal()
+
+func qualifies(task,id,defending):
+    if defending: return task==2
+    match task:
+        0: return id<18 and id%6<3
+        1: return id<18 and id%6>=3
+        3: return id>=12 and id<18
+        4: return id in [9,10,11,SWEEP]
+        5: return id<18 and id%3==2
+        6: return id<18 and id%3==0
+        7: return id==THROW
+    return false
+
+func claim(id,defending):
+    for i in offer.size():
+        if not qualifies(offer[i],id,defending): continue
+        var reward=rewards[i]
+        gift_note=GIFTS[reward]
+        match reward:
+            0:
+                var heal=mini(90,1000-p.hp)
+                p.hp+=heal
+                gift_note="PATCH +"+str(heal)+" HP"
+            1:
+                var gain=mini(35,100-p.meter)
+                p.meter+=gain
+                gift_note="AURA +"+str(gain)
+            _: charm=reward
+        deliveries+=1
+        score+=500
+        gift_note+=" / +500"
+        note_time=90
+        gift_time=0
+        offer.clear()
+        gift_wait=gift_rng.randi_range(190,310)
+        sounds.append("tap")
+        return
+
 func reset(a=0,b=0):
+    reset_gifts()
     tier=2 if stage in [28,30] else stage%3
     form=0
     transform_time=0
@@ -404,7 +502,27 @@ func impact(f,v,id,power):
         sounds.append("heavy" if dmg>=86 else "hit")
     if id!=SUPER: f.meter=mini(100,f.meter+(5 if blocked else 9))
     v.meter=mini(100,v.meter+(7 if blocked else 11))
+    if gifts_on and not training:
+        # Spend only charms earned on earlier contacts. Return cannot KO.
+        if charm==2 and v==p and not blocked:
+            dmg=maxi(0,dmg-80)
+            charm=-1
+            gift_note="SHIELD / HIT SOFTENED"
+            note_time=70
+        elif charm==3 and f==p and not blocked:
+            dmg+=55
+            charm=-1
+            gift_note="ECHO / +55 DAMAGE"
+            note_time=70
+        elif charm==4 and v==p and blocked and cpu.hp>0:
+            cpu.hp=maxi(1,cpu.hp-70)
+            charm=-1
+            gift_note="RETURN TO SENDER!"
+            note_time=70
     v.hp=maxi(0,v.hp-dmg)
+    if gifts_on and not training and gift_time>0 and p.hp>0:
+        if f==p and not blocked: claim(id,false)
+        elif v==p and blocked: claim(id,true)
     if f==p:
         stats=[dmg,stats[1]+dmg if v.combo>1 else dmg]
         if not training: score+=dmg*10
@@ -425,6 +543,7 @@ func tick(dx,dy,jump,buttons,held):
         freeze-=1
         return
     elapsed+=1
+    gift_tick()
     for f in [p,cpu]:
         if f.y==0 and f.move<0 and not locked(f):
             f.face=1 if (cpu.x-p.x)*(1-2*f.side)>0 else -1
