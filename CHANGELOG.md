@@ -1,5 +1,9 @@
 # Changelog
 
+## V1.2.1 - Windows graphics hotfix
+
+- Windows now prefers Vulkan to avoid crashes in the NVIDIA OpenGL driver. Windows game logs are enabled for troubleshooting.
+
 ## V1.2.0 - Secret Santa
 
 - Choose one of two timed rewards by fighting. Eight shuffled challenges, five gifts, and 500 points per delivery.
