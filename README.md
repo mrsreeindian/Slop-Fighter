@@ -6,9 +6,9 @@
 
 ## Official Trailer
 
-[![Watch the Slop Fighter v1.1.0 trailer](docs/trailer-cover.png)](docs/trailer-optimized.mp4)
+https://github.com/user-attachments/assets/a42a6f9d-2813-4f03-aa0e-62becc034fb9
 
-[Watch the trailer](docs/trailer-optimized.mp4) · [Full-quality video](docs/Slop-Fighter-Trailer.mp4) · 43 seconds · English narration and optional captions
+[Open the trailer on GitHub](https://github.com/mrsreeindian/Slop-Fighter/issues/2#issue-7174868864)
 
 It’s Christmas Eve in Kerala. Pe10 asked AI for maximum aura. It ate every brain cell on Earth except one.
 
