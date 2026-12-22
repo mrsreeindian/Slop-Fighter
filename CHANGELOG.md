@@ -1,5 +1,9 @@
 # Changelog
 
+## V1.2.2 - Windows stability update
+
+- Windows now starts with Direct3D 12. The game data is bundled into SlopFighter.exe so older packs cannot be mixed with the new build.
+
 ## V1.2.1 - Windows graphics hotfix
 
 - Windows now prefers Vulkan to avoid crashes in the NVIDIA OpenGL driver. Windows game logs are enabled for troubleshooting.
