@@ -8,7 +8,7 @@
   <meta property="og:title" content="Slop Fighter · Christmas Arcade">
   <meta property="og:description" content="One brain cell. Eleven fights. One suspiciously well-wrapped present.">
   <meta property="og:image" content="cover.webp">
-  <title>Slop Fighter | Christmas Arcade</title>
+  <title>Slop Fighter | Christmas Arcade V1.2.3</title>
   <link rel="icon" type="image/webp" href="media/brand.webp">
   
   <style>
@@ -69,7 +69,7 @@
     .launch-bottom{margin-top:auto}
     .play-button{width:100%;min-height:64px;font-size:22px;font-style:italic;font-weight:1000;letter-spacing:.03em}
     .launch-note{font-size:11px;text-align:center;color:var(--muted);margin:10px 0 0}
-    .lobby-strip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);margin-top:14px;gap:14px}
+    .lobby-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px;gap:14px}
     .tile{display:flex;align-items:center;gap:13px;padding:11px 14px;min-height:74px;background:#18141edc;border:1px solid var(--line);border-radius:5px;min-width:0;text-align:left}
     button.tile{width:100%;font:inherit;color:inherit}
     .tile:hover{border-color:#89606d;background:#211927}
@@ -123,7 +123,8 @@
     progress{width:100%;height:8px;accent-color:var(--gold)}
     .rotate{display:none}
     @media (orientation:portrait) and (pointer:coarse){.rotate{display:block;color:var(--gold)!important}}
-    @media(max-width:1000px){.header-inner{gap:15px;padding:0 18px}.desktop-nav a{min-width:68px;padding:0 8px;font-size:11px}.header-version{display:none}.lobby{width:calc(100% - 36px)}.stage{min-height:430px}.stage-content{padding:20px}.lobby-grid{grid-template-columns:minmax(0,1.5fr) minmax(265px,1fr)}.launch-main,.launch-header{padding:15px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.tile img{width:62px;height:42px}.tile{padding:10px;gap:9px}}
+    @media(max-width:1150px){.lobby-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:1000px){.header-inner{gap:15px;padding:0 18px}.desktop-nav a{min-width:68px;padding:0 8px;font-size:11px}.header-version{font-size:10px}.lobby{width:calc(100% - 36px)}.stage{min-height:430px}.stage-content{padding:20px}.lobby-grid{grid-template-columns:minmax(0,1.5fr) minmax(265px,1fr)}.launch-main,.launch-header{padding:15px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.tile img{width:62px;height:42px}.tile{padding:10px;gap:9px}}
     @media(max-width:720px){.header-inner{flex-wrap:wrap;gap:0;padding:9px 14px 0;min-height:0}.brand img{width:36px;height:36px}.wordmark{font-size:18px}.header-actions{margin-left:auto}.header-actions .button{font-size:11px}.desktop-nav{order:3;width:100%;margin-top:8px;min-height:39px;gap:0;justify-content:space-between}.desktop-nav a{flex:1;min-width:0;padding:0 4px;font-size:10px}.lobby{width:calc(100% - 24px);padding:15px 0;justify-content:flex-start}.lobby-grid{grid-template-columns:1fr;gap:10px}.stage{min-height:280px;aspect-ratio:1.4}.stage-content{padding:16px}.stage-art{object-position:center 42%}h1{font-size:clamp(45px,11vw,70px);margin-bottom:10px}.stage-bottom p{font-size:13px}.season{font-size:9px}.launch-main{gap:10px}.launch-header{padding:13px}.mode-item{padding:7px 9px;grid-template-columns:32px 1fr;gap:8px}.mode-mark{width:30px;height:30px;font-size:17px}.mode-item .mode-title{font-size:12px}.mode-item .mode-description{font-size:11px}.play-button{min-height:53px;font-size:19px}.lobby-strip{grid-template-columns:1fr;gap:8px;margin-top:10px}.tile{min-height:61px}.tile img{width:76px;height:44px}.section-panel{padding:14px}.section-heading h2{font-size:22px}.section-heading{gap:8px}.cards{gap:8px}.fighter-info{padding:9px}.guide-grid,.download-grid{grid-template-columns:1fr}.footer{padding:13px}.playing .header-inner{flex-wrap:nowrap;min-height:45px;padding:6px 10px;gap:7px}.playing .wordmark{font-size:15px}.playing .brand img{width:28px;height:28px}.game-actions .button{padding:5px 7px;font-size:11px;min-height:30px}}
     @media(max-height:440px) and (orientation:landscape){.playing .header-inner{min-height:32px}.playing .brand img{width:23px;height:23px}.game-actions .button{min-height:27px;padding:4px 9px}.loading img{width:48px;height:48px;margin-bottom:7px}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -138,7 +139,7 @@
       <a data-nav="controls" href="#controls">Controls</a>
       <a data-nav="downloads" href="#downloads">Downloads</a>
     </nav>
-    <div class="header-actions"><span class="header-version">V1.2.0</span><a class="button secondary compact" href="https://github.com/mrsreeindian/Slop-Fighter" target="_blank" rel="noopener">GitHub ↗</a></div>
+    <div class="header-actions"><span class="header-version">V1.2.3</span><a class="button secondary compact" href="https://github.com/mrsreeindian/Slop-Fighter" target="_blank" rel="noopener">GitHub ↗</a></div>
     <div class="game-actions" id="game-actions" hidden><button id="fullscreen" class="button secondary compact" type="button" hidden>Fullscreen</button><button id="exit" class="button secondary compact" type="button">Exit game</button></div>
   </div></header>
   <main id="landing">
@@ -164,6 +165,7 @@
         </aside>
       </div>
       <div class="lobby-strip">
+        <button class="tile" id="watch-gameplay" type="button" aria-haspopup="dialog"><img src="media/gameplay.webp" alt=""><div><strong>Watch gameplay</strong><span>24 seconds &middot; 3 fights</span></div><span class="arrow" aria-hidden="true">&#9654;</span></button>
         <button class="tile" id="watch-trailer" type="button"><img src="media/dev-ji.webp" alt=""><div><strong>Official trailer</strong><span>43 seconds · Watch now</span></div><span class="arrow" aria-hidden="true">▶</span></button>
         <a class="tile" href="#fighters"><img src="media/pe10.webp" alt=""><div><strong>Boss roster</strong><span>Meet the challengers</span></div><span class="arrow" aria-hidden="true">›</span></a>
         <a class="tile" href="#controls"><span class="tile-icon" aria-hidden="true">⌨</span><div><strong>How to play</strong><span>Keyboard, gamepad &amp; touch</span></div><span class="arrow" aria-hidden="true">›</span></a>
@@ -213,6 +215,10 @@
       </div>
     </div>
   </section>
+  <dialog id="gameplay" aria-labelledby="gameplay-title">
+    <div class="dialog-title"><h2 id="gameplay-title">Gameplay &middot; V1.2.3</h2><button class="button secondary compact" id="close-gameplay" type="button">Close</button></div>
+    <video id="gameplay-video" controls playsinline preload="none" aria-label="Festive Shadow fights Dev Ji, Rasheed Ikka and Pe10"></video>
+  </dialog>
   <dialog id="trailer" aria-labelledby="trailer-title">
     <div class="dialog-title"><h2 id="trailer-title">Slop Fighter trailer</h2><button class="button secondary compact" id="close-trailer" type="button">Close</button></div>
     <video id="trailer-video" controls playsinline preload="none">
@@ -229,7 +235,7 @@
     const progress=document.getElementById("progress");
     const message=document.getElementById("message");
     const fullscreen=document.getElementById("fullscreen");
-    const config={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":12592464,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+    const config={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":12593504,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
     let launchState="idle";
     const modeLabels={"arcade":"Play Arcade","stage-select":"Select Stage","training":"Start Training"};
     let selectedMode="arcade";
@@ -325,14 +331,18 @@
     }
     window.addEventListener("hashchange",showView);
     showView();
-    const trailer=document.getElementById("trailer"),video=document.getElementById("trailer-video");
-    document.getElementById("watch-trailer").addEventListener("click",()=>{
-      if(!video.getAttribute("src"))video.src="media/trailer.mp4";
-      trailer.showModal();video.play().catch(()=>{});
-    });
-    document.getElementById("close-trailer").addEventListener("click",()=>trailer.close());
-    trailer.addEventListener("close",()=>video.pause());
-    trailer.addEventListener("click",event=>{if(event.target===trailer)trailer.close();});
+    for(const name of ["gameplay","trailer"]){
+      const dialog=document.getElementById(name);
+      const video=document.getElementById(name+"-video");
+      document.getElementById("watch-"+name).addEventListener("click",()=>{
+        if(!video.getAttribute("src"))video.src="media/"+name+".mp4";
+        dialog.showModal();
+        video.play().catch(()=>{ /* Native controls remain available. */ });
+      });
+      document.getElementById("close-"+name).addEventListener("click",()=>dialog.close());
+      dialog.addEventListener("close",()=>video.pause());
+      dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
+    }
   </script>
 </body>
 </html>
