@@ -10,6 +10,8 @@ https://github.com/user-attachments/assets/a42a6f9d-2813-4f03-aa0e-62becc034fb9
 
 [Open the trailer on GitHub](https://github.com/mrsreeindian/Slop-Fighter/issues/2#issue-7174868864)
 
+[Download gameplay footage (1080p, 60 FPS)](https://github.com/mrsreeindian/Slop-Fighter/raw/refs/heads/main/docs/Slop-Fighter-V1.2.3-Gameplay.mp4) - 32 seconds featuring Dev Ji, Rasheed Ikka, Rizz Khan and Pe10.
+
 It’s Christmas Eve in Kerala. Pe10 asked AI for maximum aura. It ate every brain cell on Earth except one.
 
 You’re **Festive Shadow**. To get that last brain cell back, you’ll have to fight your way through eleven matches and survive a dinner invitation from Rasheed Ikka. Pe10 promises a golden present if you make it all the way. You’ve already accepted the terms without reading them.
