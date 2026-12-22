@@ -64,6 +64,8 @@ func _draw():
 
 # Grow the logical viewport on both axes instead of stretching the 640x360 fight.
 func display_layout(screen_size:Vector2i, base:Vector2i, integer:bool) -> Vector2i:
+    # Minimize and monitor changes can report a zero-sized client area.
+    if screen_size.x<1 or screen_size.y<1: return base
     var factor=minf(float(screen_size.x)/base.x,float(screen_size.y)/base.y)
     if integer and factor>=1.0: factor=floorf(factor)
     factor=maxf(factor,0.001)
@@ -72,6 +74,7 @@ func display_layout(screen_size:Vector2i, base:Vector2i, integer:bool) -> Vector
 func update_scale():
     var window=get_window()
     last_window_size=window.size
+    if window.size.x<1 or window.size.y<1: return
     var active=bool(opt[10]) or automatic_touch()
     if touch.configure(active,window.size): sync_touch()
     var logical=display_layout(window.size,touch.size,bool(opt[9]))
@@ -99,7 +102,17 @@ func sync_touch():
                 pressed.append(code)
         else: held.erase(code)
 
+func reset_window():
+    opt[7]=0
+    opt[8]=16 # 640x360
+    opt[9]=0
+    applied_display=Vector3i(-1,-1,-1)
+
 func _input(event):
+    if OS.has_feature("windows") and event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F11 and not bind:
+        reset_window()
+        apply_settings()
+        return
     if event is InputEventScreenTouch or event is InputEventScreenDrag:
         if not touch.enabled:
             touch_detected=true
@@ -163,6 +176,14 @@ func boot():
     if keys.size()!=KEYS.size(): keys=KEYS.duplicate()
     if pad.size()!=PAD.size(): pad=PAD.duplicate()
     while opt.size()<OPT.size(): opt.append(OPT[opt.size()])
+    if OS.has_feature("windows"):
+        if OS.get_cmdline_user_args().has("--safe-window") or Input.is_key_pressed(KEY_SHIFT):
+            reset_window()
+        elif not file.get_value("keys","window_migrated",false):
+            # Avoid immediately restoring fullscreen from an earlier renderer.
+            opt[7]=0
+            opt[8]=0
+            opt[9]=0
     # Older saves point to a fight ID, including retired supporting fights.
     if unlocked>0:
         unlocked=CAMPAIGN[mini(CAMPAIGN.bsearch(unlocked),CAMPAIGN.size()-1)]
@@ -217,6 +238,7 @@ func apply_settings():
     reduced_flash=bool(opt[6])
     apply_display()
     var file=ConfigFile.new()
+    if OS.has_feature("windows"): file.set_value("keys","window_migrated",true)
     file.set_value("keys","kb",keys)
     file.set_value("keys","pad",pad)
     file.set_value("keys","settings",opt)
@@ -243,7 +265,7 @@ func apply_display():
         return
     var window=get_window()
     window.min_size=Vector2i(320,180)
-    if desired.x!=applied_display.x:
+    if desired.x!=applied_display.x and (desired.x==1 or DisplayServer.window_get_mode()!=DisplayServer.WINDOW_MODE_WINDOWED):
         DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if opt[7] else DisplayServer.WINDOW_MODE_WINDOWED)
     if not opt[7] and (desired.x!=applied_display.x or desired.y!=applied_display.y):
         var usable=DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())

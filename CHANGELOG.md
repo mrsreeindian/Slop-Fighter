@@ -1,5 +1,11 @@
 # Changelog
 
+## V1.2.3 - Windows compatibility
+
+- Windows defaults to Direct3D 11 through ANGLE, capped at 60 FPS. The first launch resets display mode, resolution and pixel scaling.
+- Hold Shift at startup or press F11 to restore a 640x360 window. The Windows installer also adds a Direct3D 12 recovery shortcut with audio disabled.
+- Ignore zero-size windows during display changes.
+
 ## V1.2.2 - Windows stability update
 
 - Windows now starts with Direct3D 12. The game data is bundled into SlopFighter.exe so older packs cannot be mixed with the new build.

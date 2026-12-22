@@ -323,6 +323,8 @@ func run():
             var aspect=float(resolution.x)/resolution.y
             var error=absf(float(dimensions.x)/dimensions.y-aspect)
             check(error<0.012,"aspect preserved "+str(resolution))
+    for minimized in [Vector2i(0,1080),Vector2i(1920,0),Vector2i.ZERO]:
+        check(game.display_layout(minimized,Vector2i(640,360),false)==Vector2i(640,360),"ignore minimized viewport")
     check(game.display_layout(Vector2i(1920,1200),Vector2i(640,360),false)==Vector2i(640,400),"16:10 adds vertical space")
     check(game.display_layout(Vector2i(2560,1080),Vector2i(640,360),false)==Vector2i(854,360),"21:9 reveals lateral scenery")
     game.opt[10]=1
